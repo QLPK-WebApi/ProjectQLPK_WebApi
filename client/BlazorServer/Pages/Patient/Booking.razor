@@ -1,5 +1,5 @@
 @page "/patient/booking"
-@implements IDisposable
+@using BlazorServer.Models
 
 <PageTitle>Đặt & theo dõi lịch - QLPK</PageTitle>
 <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
@@ -7,13 +7,13 @@
         2
     </MudChip>
     
-    <MudText Typo="Typo.h4" Class="mb-1" Style="font-weight: 700;" ">
+    <MudText Typo="Typo.h4" Class="mb-1" Style="font-weight: 700;">
         Đặt &amp; theo dõi lịch
     </MudText>
 </MudStack>
 
 
-<MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4"  >
+<MudText Typo="Typo.body2" Class="mb-4 typo"  >
     Đặt lịch hẹn · Theo dõi lịch hẹn </MudText>
 
     <MudPaper  Elevation="2">
@@ -31,50 +31,52 @@
         <MudCardContent Class="wf-phone-body">
 
             <!-- Chuyên khoa -->
-            <MudSelect T="string" Label="Chuyên khoa" Variant="Variant.Outlined" Margin="Margin.Dense" FullWidth="true"
-                       Class="mb-3">
+            <MudSelect T="int?" 
+                    Label="Chuyên khoa" 
+                    Variant="Variant.Outlined" 
+                    Margin="Margin.Dense" 
+                    FullWidth="true" 
+                    Class="mb-3"
+                    @bind-Value="selectedSpecialty">
 
-                <MudSelectItem Value="@("Nội tổng quát")">
-                    Nội tổng quát
+                @foreach(var item in _specialties)
+            {
+                <MudSelectItem T="int?" Value="@((int?)item.Id)">
+                    @item.Name
                 </MudSelectItem>
-
-                <MudSelectItem Value="@("Nhi khoa")">
-                    Nhi khoa
-                </MudSelectItem>
-
-                <MudSelectItem Value="@("Răng hàm mặt")">
-                    Răng hàm mặt
-                </MudSelectItem>
-
-                <MudSelectItem Value="@("Tai mũi họng")">
-                    Tai mũi họng
-                </MudSelectItem>
+            }
 
             </MudSelect>
 
 
             <!-- Bác sĩ -->
-            <MudSelect T="string" Label="Bác sĩ" Variant="Variant.Outlined" Margin="Margin.Dense" FullWidth="true"
-                       Class="mb-3">
+            <MudSelect T="int?" 
+                    Label="Bác sĩ" 
+                    Variant="Variant.Outlined" 
+                    Margin="Margin.Dense" 
+                    FullWidth="true" 
+                    Class="mb-3"
+                    @bind-Value="selectedDoctor">
 
-                <MudSelectItem Value="@("BS. Nguyễn Văn Hoàng")">
-                    BS. Nguyễn Văn Hoàng
-                </MudSelectItem>
-
-                <MudSelectItem Value="@("BS. Trần Thu Hà")">
-                    BS. Trần Thu Hà
-                </MudSelectItem>
-
-                <MudSelectItem Value="@("BS. Lê Quang Duy")">
-                    BS. Lê Quang Duy
-                </MudSelectItem>
+                @foreach (var item in _doctors)
+                {
+                    <MudSelectItem T="int?" Value="@((int?)item.Id)">
+                        @item.Name
+                    </MudSelectItem>
+                }
+                
 
             </MudSelect>
 
 
             <!-- Ngày khám -->
-            <MudDatePicker Label="Ngày khám" Variant="Variant.Outlined" Margin="Margin.Dense" 
-                           DateFormat="dd/MM/yyyy" Class="mb-3" />
+            <MudDatePicker Label="Ngày khám" 
+                        Variant="Variant.Outlined" 
+                        Margin="Margin.Dense" 
+                        DateFormat="dd/MM/yyyy" 
+                        Class="mb-3" 
+                        MinDate="@DateTime.Today"
+                        @bind-Date="selectedDate"/>
 
 
             <!-- Khung giờ trống -->
@@ -83,120 +85,73 @@
             </MudText>
 
             <MudStack Row="true" Spacing="1" Class="mb-3">
+                
+                @foreach (var item in _slot)
+                {
+                    <MudChip T="string"
+                            Color="@(selectedTime == item.Time ? Color.Dark : Color.Default)"
+                            Variant="@(selectedTime == item.Time ? Variant.Filled : Variant.Outlined)"
+                            OnClick="@(() => selectedTime = item.Time)">
+                        @item.Time
+                    </MudChip>
+                }
 
-                <MudChip T="string" Variant="Variant.Outlined">
-                    8:00
-                </MudChip>
 
-                <MudChip T="string" Color="Color.Dark" Variant="Variant.Filled">
-                    9:00
-                </MudChip>
-
-                <MudChip T="string" Variant="Variant.Outlined">
-                    10:00
-                </MudChip>
-
-                <MudChip T="string" Variant="Variant.Outlined">
-                    11:00
-                </MudChip>
-
-                <MudChip T="string" Variant="Variant.Outlined" Disabled="true">
-                    14:00
-                </MudChip>
-
-                <MudChip T="string" Variant="Variant.Outlined">
-                    15:00
-                </MudChip>
+                
 
             </MudStack>
 
 
             <!-- Xác nhận đặt lịch -->
-            <MudButton Variant="Variant.Filled" Color="Color.Dark" FullWidth="true" Class="mb-4">
-
+            <MudButton Variant="Variant.Filled" 
+                    Color="Color.Dark" 
+                    FullWidth="true" 
+                    Class="mb-4"
+                    Disabled =@(selectedSpecialty == null || selectedDoctor == null || selectedDate == null || selectedTime == null)
+                    OnClick="BookAppointment">
+                    
                 Xác nhận đặt lịch
 
             </MudButton>
 
 
             <!-- Lịch hẹn của tôi -->
-            <MudText Typo="Typo.subtitle2" Class="mb-2">
+            <MudText Typo="Typo.subtitle2" Class="mb-2 text-center fw-semibold">
                 Lịch hẹn của tôi
             </MudText>
 
 
-            <MudList T="string" Dense="true" DisableGutters="true">
+            <MudList T="string" Dense="true" >
+                @foreach (var item in _appointments)
+                {
+                    <MudPaper Class="pa-3 mb-2" Outlined="true">
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
 
-                <!-- Appointment 1 -->
-                <MudListItem>
+                            <MudStack Spacing="1">
+                                <MudText Typo="Typo.body2" Class="fw-semibold">
+                                    @item.AppointmentTime.ToString("dd/MM/yyyy · HH:mm")
+                                </MudText>
 
-                    <div class="d-flex justify-content-between align-items-center w-100">
+                                <MudText>
+                                    @item.DoctorName
+                                </MudText>
 
-                        <div>
-                            <MudText Typo="Typo.body2" Class="fw-semibold">
-                                12/08/2026 · 09:00
-                            </MudText>
+                                <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                    @item.SpecialtyName
+                                </MudText>
+                            </MudStack>
+                            
+                        </MudStack>
 
-                            <MudText Typo="Typo.caption" Color="Color.Secondary">
-                                BS. Nguyễn Văn Hoàng · Nội tổng quát
-                            </MudText>
-                        </div>
-
-                        <MudChip T="string" Size="Size.Small" Color="Color.Success" Variant="Variant.Outlined">
-                            Đã xác nhận
+                        <MudChip T="string"
+                                Size="Size.Small"
+                                Color="@GetColor(item.Status!)"
+                                Variant="Variant.Outlined">
+                            @item.Status
                         </MudChip>
-
-                    </div>
-
-                </MudListItem>
-
-
-                <!-- Appointment 2 -->
-                <MudListItem>
-
-                    <div class="d-flex justify-content-between align-items-center w-100">
-
-                        <div>
-                            <MudText Typo="Typo.body2" Class="fw-semibold">
-                                20/08/2026 · 15:30
-                            </MudText>
-
-                            <MudText Typo="Typo.caption" Color="Color.Secondary">
-                                BS. Trần Thu Hà · Tai mũi họng
-                            </MudText>
-                        </div>
-
-                        <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Outlined">
-                            Chờ xác nhận
-                        </MudChip>
-
-                    </div>
-
-                </MudListItem>
-
-
-                <!-- Appointment 3 -->
-                <MudListItem>
-
-                    <div class="d-flex justify-content-between align-items-center w-100">
-
-                        <div>
-                            <MudText Typo="Typo.body2" Class="fw-semibold">
-                                28/07/2026 · 08:30
-                            </MudText>
-
-                            <MudText Typo="Typo.caption" Color="Color.Secondary">
-                                BS. Lê Quang Duy · Nhi khoa
-                            </MudText>
-                        </div>
-
-                        <MudChip T="string" Size="Size.Small" Color="Color.Secondary" Variant="Variant.Outlined">
-                            Đã khám
-                        </MudChip>
-
-                    </div>
-
-                </MudListItem>
+                    </MudPaper>
+                }
+                
 
             </MudList>
 
@@ -204,19 +159,7 @@
 
     </MudPaper>
 
-@code {
 
-protected override void OnInitialized()
-    {
-        // Khởi tạo dữ liệu màn hình (chưa hiện thực).
-    }
-
-    public void Dispose()
-    {
-        // Giải phóng tài nguyên của màn hình (chưa hiện thực).
-    }
-
-}
 
 
 

@@ -19,8 +19,8 @@ public class AppointmentApiClient
     // Đính kèm Bearer token ngay trước mỗi request (đọc TokenProvider của circuit hiện tại).
     private void AttachAuthHeader()
     {
-        _http.DefaultRequestHeaders.Authorization = string.IsNullOrWhiteSpace(_tokenProvider.Token)
-            ? null
+        _http.DefaultRequestHeaders.Authorization = string.IsNullOrWhiteSpace(_tokenProvider.Token) 
+            ? null 
             : new AuthenticationHeaderValue("Bearer", _tokenProvider.Token);
     }
 
@@ -33,6 +33,7 @@ public class AppointmentApiClient
         if (!string.IsNullOrWhiteSpace(keyword))
         {
             url += $"&keyword={Uri.EscapeDataString(keyword)}";
+            // Uri.EscapDataString -> mã hóa chuỗi
         }
 
         var res = await _http.GetAsync(url, ct); // sending to backend
@@ -42,7 +43,8 @@ public class AppointmentApiClient
         }
 
         var body = await res.Content.ReadFromJsonAsync<ApiResponse<PagedResult<AppointmentModel>>>(cancellationToken: ct);
-            return body!.Data ?? new PagedResult<AppointmentModel>();
+            
+        return body!.Data ?? new PagedResult<AppointmentModel>();
     }
 
 
@@ -56,6 +58,7 @@ public class AppointmentApiClient
         }
 
         var body = await res.Content.ReadFromJsonAsync<ApiResponse<AppointmentModel>>(cancellationToken: ct);
+        
         return body!.Data!;
     }
 
@@ -81,6 +84,21 @@ public class AppointmentApiClient
         {
             throw new ApiException(await AuthApiClient.ReadMessageAsync(res, ct));
         }
+    }
+
+
+    public async Task<List<AppointmentModel>> GetAppointmentAsync(CancellationToken ct = default)
+    {
+        var result = await _http.GetAsync($"api/appointments", ct);
+
+        if (!result.IsSuccessStatusCode)
+        {
+            throw new ApiException(await AuthApiClient.ReadMessageAsync(result,ct));
+        }
+
+        var res = await result.Content.ReadFromJsonAsync<ApiResponse<List<AppointmentModel>>>(cancellationToken: ct);
+
+        return res!.Data!;
     }
 
 }

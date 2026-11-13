@@ -1,5 +1,8 @@
 @page "/patient/health-records"
-@implements IDisposable
+@using BlazorServer.Models
+@using BlazorServer.Services
+
+@inject MedicalRecordApiClient MedicalRecordApi
 
 <PageTitle>Tra cứu y tế - QLPK</PageTitle>
 <MudStack Row="true" AlignItems="AlignItems.Center">
@@ -13,55 +16,141 @@
 </MudStack>
 
 
-<MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4">
-    Xem bệnh án · Xem đơn thuốc · Xem kết quả XN </MudText>
-
-    <MudPaper>
-
-        <!-- Header -->
-        <MudPaper Elevation="0" Square="true" Class="pa-3" Style="background-color:#f8f3f3;">
-
-            <MudText Typo="Typo.subtitle1">
-                App · Hồ sơ sức khỏe của tôi
-            </MudText>
-
-        </MudPaper>
+<MudText Typo="Typo.body2" Class="mb-4 typo">
+    Xem bệnh án · Xem đơn thuốc · Xem kết quả XN
+</MudText>
 
 
-        <!-- Body -->
-        <MudCardContent Class="wf-phone-body">
+<MudPaper>
 
-            <!-- ============================= -->
-            <!-- Tabs -->
-            <!-- ============================= -->
+    <!-- Header -->
+    <MudPaper Elevation="0" Square="true" Class="pa-3 text-center" Style="background-color:#e2cdcd;">
 
-            <MudTabs Rounded="true" Elevation="0" Class="mb-4">
+        <MudText Typo="Typo.subtitle1">
+            App · Hồ sơ sức khỏe của tôi
+        </MudText>
 
-                <MudTabPanel Text="Bệnh án">
-
-                    <!-- Nội dung bệnh án -->
-
-                </MudTabPanel>
-
-                <MudTabPanel Text="Đơn thuốc">
-
-                    <!-- Nội dung đơn thuốc -->
-
-                </MudTabPanel>
-
-                <MudTabPanel Text="Kết quả">
-
-                    <!-- Nội dung kết quả xét nghiệm -->
-
-                </MudTabPanel>
-
-            </MudTabs>
+    </MudPaper>
 
 
-            <!-- ============================= -->
-            <!-- Chọn lượt khám -->
-            <!-- ============================= -->
+    <!-- Body -->
+    <MudCardContent>
 
+        <!-- ============================= -->
+        <!-- Tabs -->
+        <!-- ============================= -->
+
+        <MudTabs Rounded="true" Elevation="0" Class="mb-4">
+
+            <MudTabPanel Text="Bệnh án">
+                @if (SelectedVisit != null)
+                {
+                    <MudText>
+                        @SelectedVisit.Diagnosis
+                    </MudText>
+
+                    <MudText>
+                        @SelectedVisit.Reason
+                    </MudText>
+
+                    <MudText>
+                        @SelectedVisit.Conclusion
+                    </MudText>
+                }
+                <!-- Nội dung bệnh án -->
+
+            </MudTabPanel>
+
+
+
+            <MudTabPanel Text="Đơn thuốc">
+                @if (SelectedVisit != null)
+                {
+                    @foreach (var medicine in SelectedVisit.PrescriptionDetails)
+                    {
+                        <MudPaper Outlined="true" Class="pa-2 mb-2">
+                        
+                            <MudText Typo="Typo.body1">
+                                @medicine.MedicineName
+                            </MudText>
+
+                            <MudText Typo="Typo.caption">
+                                @medicine.Dosage
+                            </MudText>
+
+                            <MudText>
+                                @medicine.Instruction
+                            </MudText>
+
+                        </MudPaper>
+                    }
+
+                }
+                
+                <!-- Nội dung đơn thuốc -->
+
+            </MudTabPanel>
+
+
+            
+            <MudTabPanel Text="Kết quả">
+                @if(SelectedVisit != null)
+                {
+                    @foreach (var test in SelectedVisit.TestResults)
+                    {
+                        <MudPaper Outlined="true" Class="pa-2 mb-2">
+
+                            <MudText>
+                                Tên Xét nghiệm: @test.Name
+                            </MudText>
+
+
+                            <MudText>
+                                Chỉ số : @test.Value
+                            </MudText>
+
+                            <MudText>
+                                Tham chiếu: @test.Reference
+                            </MudText>
+
+                        </MudPaper>
+                    }
+                }
+                else
+                {
+                    <MudAlert Severity="Severity.Warning">
+                        Không có kết quả xét nghiệm
+                    </MudAlert>
+                }
+                <!-- Nội dung kết quả xét nghiệm -->
+
+            </MudTabPanel>
+
+        </MudTabs>
+
+
+        <!-- ============================= -->
+        <!-- Chọn lượt khám -->
+        <!-- ============================= -->
+        @if (!string.IsNullOrWhiteSpace(_error))
+        {
+            <MudAlert Severity="Severity.Error">
+                @_error
+            </MudAlert>
+        }
+
+        @if (_loading)
+        {
+            <MudText>Đang tải hồ sơ...</MudText>
+        }
+        else if (Visits is null || Visits.Count == 0)
+        {
+            <MudAlert Severity="Severity.Warning">
+                Chưa có lượt khám nào !
+            </MudAlert>
+        }
+        else
+        {
             <MudText Typo="Typo.body2" Class="fw-semibold mb-2">
 
                 Chọn lượt khám
@@ -69,199 +158,194 @@
             </MudText>
 
 
-            <MudList T="string" Dense="true" DisableGutters="true" Class="mb-3">
+            <MudList T="string" Dense="true" Class="mb-3">
 
-                <!-- Lượt khám 12/05 -->
-                <MudListItem>
+                @foreach (var visit in Visits)
+                {
+                    <MudListItem OnClick="@(() => SelectVisit(visit.Id))">
 
-                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
 
-                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Default">
+                            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Default">
 
-                            12/05
+                                @visit.VisitDate.ToString("dd/MM/yyyy")
 
-                        </MudChip>
-
-                        <MudText Typo="Typo.body2">
-                            Viêm họng cấp · BS. Nguyễn Văn Hoàng
-                        </MudText>
-
-                    </MudStack>
-
-                </MudListItem>
+                            </MudChip>
 
 
-                <!-- Lượt khám 28/04 -->
-                <MudListItem>
+                            <MudText Typo="Typo.body2">
+                                @visit.Diagnosis -- @visit.DoctorName
+                            </MudText>
 
-                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                        </MudStack>
 
-                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Default">
-
-                            28/04
-
-                        </MudChip>
-
-                        <MudText Typo="Typo.body2">
-                            Viêm dạ dày · BS. Trần Thu Hà
-                        </MudText>
-
-                    </MudStack>
-
-                </MudListItem>
-
+                    </MudListItem>
+                }
             </MudList>
 
 
-            <!-- ============================= -->
-            <!-- Chi tiết lượt khám -->
-            <!-- ============================= -->
+        }
 
+        
+
+
+        <!-- ============================= -->
+        <!-- Chi tiết lượt khám -->
+        <!-- ============================= -->
+        @if (SelectedVisit != null)
+        {
             <MudPaper Outlined="true" Class="pa-3 mb-3">
 
-                <MudText Typo="Typo.subtitle2" Class="mb-3">
+            <MudText Typo="Typo.subtitle2" Class="mb-3 fw-bold">
 
-                    Chi tiết lượt khám 12/05/2026
-
-                </MudText>
-
-
-                <MudGrid Spacing="1">
-
-                    <!-- Lý do khám -->
-                    <MudItem xs="5">
-
-                        <MudText Typo="Typo.body2" Color="Color.Secondary">
-
-                            Lý do khám
-
-                        </MudText>
-
-                    </MudItem>
-
-                    <MudItem xs="7">
-
-                        <MudText Typo="Typo.body2">
-                            Đau họng, sốt nhẹ
-                        </MudText>
-
-                    </MudItem>
+                @SelectedVisit.VisitDate.ToString("dd/MM/yyyy")
+            </MudText>
 
 
-                    <!-- Chẩn đoán -->
-                    <MudItem xs="5">
+            <MudGrid Spacing="1">
 
-                        <MudText Typo="Typo.body2" Color="Color.Secondary">
+                <!-- Lý do khám -->
+                <MudItem xs="5">
 
-                            Chẩn đoán
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">
 
-                        </MudText>
+                        Lý do khám
 
-                    </MudItem>
+                    </MudText>
 
-                    <MudItem xs="7">
+                </MudItem>
 
-                        <MudText Typo="Typo.body2">
-                            Viêm họng cấp
-                        </MudText>
+                <MudItem xs="7">
 
-                    </MudItem>
+                    <MudText Typo="Typo.body2">
+                        @SelectedVisit.Reason
+                    </MudText>
 
-
-                    <!-- Kết luận -->
-                    <MudItem xs="5">
-
-                        <MudText Typo="Typo.body2" Color="Color.Secondary">
-
-                            Kết luận
-
-                        </MudText>
-
-                    </MudItem>
-
-                    <MudItem xs="7">
-
-                        <MudText Typo="Typo.body2">
-                            Điều trị ngoại trú, tái khám sau 7 ngày
-                        </MudText>
-
-                    </MudItem>
+                </MudItem>
 
 
-                    <!-- Đơn thuốc -->
-                    <MudItem xs="5">
+                <!-- Chẩn đoán -->
+                <MudItem xs="5">
 
-                        <MudText Typo="Typo.body2" Color="Color.Secondary">
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">
 
-                            Đơn thuốc
+                        Chẩn đoán
 
-                        </MudText>
+                    </MudText>
 
-                    </MudItem>
+                </MudItem>
 
-                    <MudItem xs="7">
+                <MudItem xs="7">
 
-                        <MudText Typo="Typo.body2">
-                            Paracetamol 500mg · Alpha Choay
-                        </MudText>
+                    <MudText Typo="Typo.body2">
+                        @SelectedVisit.Diagnosis
+                        
+                    </MudText>
 
-                    </MudItem>
-
-
-                    <!-- Kết quả XN -->
-                    <MudItem xs="5">
-
-                        <MudText Typo="Typo.body2" Color="Color.Secondary">
-
-                            Kết quả XN
-
-                        </MudText>
-
-                    </MudItem>
-
-                    <MudItem xs="7">
-
-                        <MudText Typo="Typo.body2">
-                            Công thức máu — trong giới hạn bình thường
-                        </MudText>
-
-                    </MudItem>
-
-                </MudGrid>
-
-            </MudPaper>
+                </MudItem>
 
 
-            <!-- ============================= -->
-            <!-- Download / Share -->
-            <!-- ============================= -->
+                <!-- Kết luận -->
+                <MudItem xs="5">
 
-            <MudStack Row="true" Justify="Justify.FlexEnd">
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">
 
-                <MudButton Variant="Variant.Outlined" Color="Color.Dark">
+                        Kết luận
 
-                    Tải về / Chia sẻ
+                    </MudText>
 
-                </MudButton>
+                </MudItem>
 
-            </MudStack>
+                <MudItem xs="7">
 
-        </MudCardContent>
+                    <MudText Typo="Typo.body2">
+                        @SelectedVisit.Conclusion
+                    </MudText>
 
-    </MudPaper>
+                </MudItem>
 
-@code {
-protected override void OnInitialized()
-    {
-        // Khởi tạo dữ liệu màn hình (chưa hiện thực).
-    }
 
-    public void Dispose()
-    {
-        // Giải phóng tài nguyên của màn hình (chưa hiện thực).
-    }
+                <!-- Đơn thuốc -->
+                <MudItem xs="5">
 
-}
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">
+
+                        Đơn thuốc
+
+                    </MudText>
+
+                </MudItem>
+
+                <MudItem xs="7">
+
+                    <MudText Typo="Typo.body2">
+
+                        @string.Join(",", SelectedVisit.PrescriptionDetails.Select(x => x.MedicineName))
+
+                    </MudText>
+
+                </MudItem>
+
+
+                <!-- Kết quả XN -->
+                <MudItem xs="5">
+
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">
+
+                        Kết quả XN
+
+                    </MudText>
+
+                </MudItem>
+
+                <MudItem xs="7">
+
+                    <MudText Typo="Typo.body2">
+                        @if (SelectedVisit.TestResults.Any())
+                        {
+                            @string.Join(",", SelectedVisit.TestResults.Select(x => x.Name))
+                        }
+                        else
+                        {
+                            <MudChip T="string" Color="Color.Info">
+                                Chưa có kết quả
+                            </MudChip>
+                        }
+                        
+                    </MudText>
+
+                </MudItem>
+
+            </MudGrid>
+
+        </MudPaper>
+
+
+        <!-- ============================= -->
+        <!-- Download / Share -->
+        <!-- ============================= -->
+
+        <MudStack Row="true" Justify="Justify.FlexEnd">
+
+            <MudButton Variant="Variant.Outlined" 
+                    Color="Color.Dark"
+                    StartIcon="@Icons.Material.Filled.Download"
+                    OnClick="DowloadRecord">
+
+                Tải về / Chia sẻ
+
+            </MudButton>
+
+        </MudStack>
+
+    
+        }
+    </MudCardContent>
+
+</MudPaper>
+        
+
+
 
 
 

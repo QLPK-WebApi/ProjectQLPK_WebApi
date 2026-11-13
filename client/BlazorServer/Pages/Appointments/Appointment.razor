@@ -1,36 +1,57 @@
 @page "/appointments"
+@using BlazorServer.Models
+@using BlazorServer.Services
 @attribute [Authorize]
 
 
 <PageTitle>Lịch hẹn - QLPK</PageTitle>
 
-<MudStack Row="true" Justify="Justify.SpaceBetween" Class="mb-2">
-    <MudText Typo="Typo.h4">Quản lý lịch hẹn</MudText>
-    <MudButton Variant="Variant.Filled" Color="Color.Info" StartIcon="@Icons.Material.Filled.Add" OnClick="OpenCreate">Tạo lịch hẹn</MudButton>
+<MudStack Row="true" 
+    Justify="Justify.SpaceBetween" 
+    AlignItems="AlignItems.Center" 
+    Class="mb-3">
+
+    <MudText Typo="Typo.h4">
+        Quản lý lịch hẹn
+    </MudText>
+
+    <MudButton Variant="Variant.Filled" Color="Color.Info" StartIcon="@Icons.Material.Filled.Add" OnClick="OpenCreate">
+        Tạo lịch hẹn
+    </MudButton>
+
 </MudStack>
 
 @if (_showCreate)
 {
-    <AppointmentCreateDialog OnSaved="OnCreated" OnCancel="() => _showCreate = false" />
+    <!-- Khi nào Save thành công thì gọi hàm "OnCreated"
+        Còn Cancel thì chạy () => _showCreate = false
+    -->
+    <AppointmentCreateDialog 
+        OnSaved="OnCreated" 
+        OnCancel="() => _showCreate = false" />
 }
 
 
 
-<MudStack Row="true" Spacing="1" Class="mb-3" Style="max-width: 400px;">
-    <MudTextField @bind-Value="_keyword" Immediate="true"
-    OnKeyUp="@OnSearchKey" Placeholder="Tìm theo bệnh nhân / bác sĩ / lý do..." Variant="Variant.Outlined" />
-    
-    <MudButton Variant="Variant.Outlined" Color="Color.Dark" OnClick="() => LoadAsync(1)" >Tìm</MudButton>
+<MudStack Row="true" Spacing="1" Style="max-width: 400px;" Class="my-3">
+    <MudTextField T="string" @bind-Value="_keyword"
+        Immediate="true" 
+        Margin="Margin.Dense" 
+        Placeholder="Tìm theo tên bệnh nhân / bác sĩ / lý do..." OnKeyDown="@OnSearchKey" Variant="Variant.Outlined" />
+
+    <MudButton Variant="Variant.Outlined" Class="my-1" OnClick="() => LoadAsync(1)">
+        Tìm
+    </MudButton>
 </MudStack>
 
 @if (!string.IsNullOrEmpty(_error))
 {
-    <MudAlert Severity="Severity.Error">@_error</MudAlert>
+    <MudAlert Severity="Severity.Error"> @_error </MudAlert>
 }
 
 @if (_loading)
 {
-    <MudText>Đang tải...</MudText>
+    <MudAlert>Đang tải...</MudAlert>
 }
 else if (_result is null || _result.Items.Count == 0)
 {
@@ -39,6 +60,7 @@ else if (_result is null || _result.Items.Count == 0)
 else
 {
     <MudTable Items="_result.Items" Hover="true" Striped="true">
+
         <HeaderContent>
             <MudTh>#</MudTh>
             <MudTh>Thời gian</MudTh>
@@ -56,38 +78,86 @@ else
             <MudTd DataLabel="Bác sĩ">@context.DoctorName</MudTd>
             <MudTd DataLabel="Lý do">@context.Reason</MudTd>
             <MudTd DataLabel="Trạng thái">
-                <MudChip T="string" Color="@StatusColor(context.Status)" Size="Size.Small">@context.Status
+                <MudChip T="string" Color="@StatusColor(context.Status)" Size="Size.Small">
+                    @context.Status
                 </MudChip>
             </MudTd>
-
-
             <MudTd Class="text-end">
                 @if (context.Status == "Scheduled")
                 {
-                    <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Success" Class="me-1" OnClick="() => ChangeStatus(context,CheckedIn)">Check-In</MudButton>
+                    <MudButton Size="Size.Small" 
+                        Variant="Variant.Outlined" 
+                        Color="Color.Success" 
+                        Class="me-1"
+                        OnClick="() => ChangeStatus(context,CheckedIn)">
+                            Check-In
+                    </MudButton>
 
-                    <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Error" Class="me-1" OnClick="() => CancelAsync(context)">
-                        Hủy
+                    <MudButton Size="Size.Small" 
+                        Variant="Variant.Outlined" 
+                        Color="Color.Error" 
+                        Class="me-1"
+                        OnClick="() => CancelAsync(context)">
+                            Hủy
                     </MudButton>
                 }
 
                 @if (context.Status is "Scheduled" or "CheckedIn")
                 {
-                    <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" Class="me-1" OnClick="() => ChangeStatus(context,Completed)">
-                        Hoàn tất
+                    <MudButton Size="Size.Small" 
+                        Variant="Variant.Outlined" 
+                        Color="Color.Primary" 
+                        Class="me-1"
+                        Onclick="() => ChangeStatus(context,Completed)">
+                            Hoàn tất
                     </MudButton>
                 }
             </MudTd>
+
         </RowTemplate>
     </MudTable>
+
+
+    <MudStack Row="true" 
+        Justify="Justify.SpaceBetween" 
+        AlignItems="AlignItems.Center">
+
+        <MudText Typo="Typo.body2" Color="Color.Secondary">
+            Tổng: @_result.TotalCount lịch hẹn
+        </MudText>
+
+        <MudStack Row="true" Spacing="1">
+            <MudButton Size="Size.Small" 
+                Variant="Variant.Outlined" 
+                Disabled="@(!_result.HasPrevious)"
+                OnClick="() => LoadAsync(_result.PageIndex - 1)">
+                ← Trước
+            </MudButton>
+                
+            <MudButton Size="Size.Small" 
+                Variant="Variant.Filled" 
+                Disabled="true">
+                @_result.PageIndex /@Math.Max(_result.TotalPages, 1) 
+            </MudButton>
+
+            <MudButton Size="Size.Small" 
+                Variant="Variant.Outlined" 
+                Disabled="@(!_result.HasNext)"
+                OnClick="() => LoadAsync(_result.PageIndex + 1)">
+                Sau →
+            </MudButton>
+        </MudStack>
+        
+        
+    </MudStack>
+
 }
-@* / Hover: hiệu ứng highlight , Striped: màu nền xen kẽ giữa các dòng/ *@
 
-
-
-
-
-
-
+<!-- 
+        # Immediate : cập nhật keyword ngay khi gõ phím (g -> g , g+a -> ga)
+        # Disabled  : vô hiệu hóa
+        # Striped   : Subtle alterating row colors (màu dòng xen kẽ nhẹ)
+        # Math.Max(a,b) -> so sánh -> trả về giá trị lớn hơn
+    -->
 
 

@@ -1,0 +1,54 @@
+
+<MudDialog @ref="_dialogRef" Visible="true" Options="_dialogOptions">
+    
+    <TitleContent>
+        <MudText Typo="Typo.body2" Align="Align.Center">
+            <MudIcon Icon="@Icons.Material.Filled.PersonAdd" >Thêm tài khoản</MudIcon>
+        </MudText>
+    </TitleContent>
+
+    <DialogContent >
+        <EditForm Model="_model" OnValidSubmit="SaveAsync">
+            <DataAnnotationsValidator />
+
+            @if(!string.IsNullOrEmpty(_error))
+            {
+                <MudAlert Severity="Severity.Error">@_error</MudAlert>
+            }
+
+            <MudStack>
+                <MudStack>
+                    <MudTextField T="string" @bind-Value="_model.Username" Label="Username" Variant="Variant.Outlined" />
+                    <ValidationMessage For="() => _model.Username" />
+
+                    <MudTextField T="string" @bind-Value="_model.FullName" Label="FullName" Variant="Variant.Outlined" />
+                    <ValidationMessage For="() => _model.FullName" />
+
+                    <MudTextField T="string" @bind-Value="_model.Email" Label="Email"
+                    Variant="Variant.Outlined" />
+                    <ValidationMessage For="() => _model.Email" />
+
+                    <MudTextField T="string" @bind-Value="_model.Address" Label="Address" Variant="Variant.Outlined" />
+
+                    <MudTextField T="string" @bind-Value="_model.Phone" Label="Phone" Variant="Variant.Outlined"/>
+                    <ValidationMessage For="() => _model.Phone" />
+
+                    <MudSelect T="string" @bind-Value="_model.RoleName" Label="RoleName" Variant="Variant.Outlined" Margin="Margin.Dense">
+                        <MudSelectItem Value="@("Quản trị viên")">Quản trị viên</MudSelectItem>
+                        <MudSelectItem Value="@("Bác sĩ")">Bác sĩ</MudSelectItem>
+                        <MudSelectItem Value="@("Lễ tân")">Lễ tân</MudSelectItem>
+                    </MudSelect>
+                </MudStack>
+            </MudStack>
+
+            <MudStack Row="true" Justify="Justify.SpaceAround" Class="mt-3" >
+                <MudButton Variant="Variant.Outlined" Color="Color.Dark" OnClick="CancelAsync">Hủy</MudButton>
+
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" ButtonType="ButtonType.Submit" Disabled=@_saving >@(_saving ? "Đang lưu..." : "Lưu")</MudButton>
+            </MudStack>
+        </EditForm>
+    </DialogContent>
+</MudDialog>
+
+
+

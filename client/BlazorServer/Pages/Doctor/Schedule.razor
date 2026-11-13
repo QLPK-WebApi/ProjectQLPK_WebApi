@@ -1,5 +1,7 @@
 @page "/doctor/schedule"
-@implements IDisposable
+@using BlazorServer.Models
+@using BlazorServer.Pages.Appointments
+@using Microsoft.AspNetCore.Mvc.ViewFeatures
 
 <PageTitle>Lịch làm việc & hàng đợi - QLPK</PageTitle>
 
@@ -13,15 +15,15 @@
 </MudStack>
 
 
-<MudText Typo="Typo.body2" Color="Color.Secondary"  Class="mb-4" >
+<MudText Typo="Typo.body2" Class="mb-4 typo">
     Xem lịch làm việc · Tiếp nhận / hoàn tất · Hủy lịch hẹn
 </MudText>
 
 <!-- Tabs -->
-<MudTabs Rounded="true" Border="true" Elevation="0" Class="mb-4">
+<MudTabs Rounded="true" Border="true" Elevation="0" Class="mb-4 ">
 
-    <MudTabPanel Text="Hôm nay" >
-        <!-- Nội dung hôm nay --> 
+    <MudTabPanel Text="Hôm nay">
+        <!-- Nội dung hôm nay -->
     </MudTabPanel>
 
     <MudTabPanel Text="Tuần">
@@ -32,128 +34,94 @@
 
 <MudGrid Spacing="5">
 
-            <!-- ========================= -->
-                <!-- HÀNG ĐỢI HÔM NAY -->
-            <!-- ========================= -->
+    <!-- ========================= -->
+    <!-- HÀNG ĐỢI HÔM NAY -->
+    <!-- ========================= -->
     <MudItem xs="12" lg="6">
 
-        <MudPaper Elevation="4" Class="h-100">
+        <MudPaper Elevation="2" Class="h-100">
 
             <MudText Typo="Typo.body1" Class="pa-2 text-center" Style="font-weight: 700">
-                Hàng đợi hôm nay — 09/08/2026
+                Hàng đợi hôm nay — @DateTime.Today.ToString("dd/MM/yyyy")
             </MudText>
 
             <MudDivider />
 
-            <MudList T="string" Dense="true">
+            <MudList T="AppointmentModel" Dense="true">
+                @foreach (var item in Appointments.OrderBy(a => a.AppointmentTime))
+                {
+                    <MudListItem>
 
-                <!-- Nguyễn Thị Lan -->
-                <MudListItem>
-                    <div class="d-flex align-center justify-content-between w-100">
+                        <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap"
+                                  Spacing="2" Style="width: 100%">
+                            
+                            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1" Wrap="Wrap.Wrap">
+                                @if (item.Status == Completed)
+                                {
+                                    <MudChip T="string" Size="Size.Small" Color="Color.Default" Variant="Variant.Outlined">
+                                        @item.AppointmentTime.ToString("HH:mm")
+                                    </MudChip>
+                                }
+                                else
+                                {
+                                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">
+                                        @item.AppointmentTime.ToString("HH:mm")
+                                    </MudChip>
+                                }
 
-                        <div class="d-flex align-center">
-                            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="me-2">
-                                08:30
-                            </MudChip>
+                                <MudText Typo="Typo.body2">
+                                    @item.PatientName
+                                </MudText>
 
-                            <MudText Typo="Typo.body2">
-                                Nguyễn Thị Lan
-                            </MudText>
+                                <MudText Typo="Typo.caption" Color="Color.Error" Class="ms-2">
+                                    @item.Reason
+                                </MudText>
+                            </MudStack>
 
-                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="ms-2">
-                                Đau đầu, chóng mặt
-                            </MudText>
-                        </div>
+                        
+                            <!-- NÚT THAO TÁC -->
+                            <MudStack Row="true" Spacing="1">
+                                @if (item.Status == Waiting)
+                                {
+                                    <MudButton Color="Color.Primary" Variant="Variant.Filled" Size="Size.Small"
+                                               OnClick="@(() => AcceptAppointment(item.Id))">
+                                        Tiếp nhận
+                                    </MudButton>
 
-                        <MudButton Variant="Variant.Filled" Color="Color.Dark" Size="Size.Small">
-                            Tiếp nhận
-                        </MudButton>
+                                    <MudButton Color="Color.Error" Variant="Variant.Outlined" Size="Size.Small"
+                                               OnClick="@(() => CancelAppointment(item.Id))">
+                                        Hủy
+                                    </MudButton>
+                                }
+                                else if (item.Status == Confirmed)
+                                {
+                                    <MudChip Color="Color.Inherit">
+                                        Chờ
+                                    </MudChip>
+                                }
+                                else if (item.Status == InProgress)
+                                {
+                                    <MudButton Color="Color.Info" Variant="Variant.Filled" Size="Size.Small"
+                                               OnClick="@(() => CompleteAppointment(item.Id))">
+                                        Hoàn tất
 
-                    </div>
-                </MudListItem>
+                                    </MudButton>
+                                }
+                                else if (item.Status == Completed)
+                                {
+                                    <MudChip Color="Color.Success">
+                                        Xong
+                                    </MudChip>
+                                }
+                                
 
-                <MudDivider />
 
-                <!-- Trần Văn Bình -->
-                <MudListItem>
-                    <div class="d-flex align-center justify-content-between ">
+                            </MudStack>
 
-                        <div class="d-flex align-center">
-                            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="me-2">
-                                09:00
-                            </MudChip>
+                        </MudStack>
 
-                            <MudText Typo="Typo.body2" Class="font-weight-bold">
-                                Trần Văn Bình
-                            </MudText>
-
-                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="ms-2">
-                                Tái khám huyết áp
-                            </MudText>
-                        </div>
-
-                        <MudButton Variant="Variant.Outlined" Color="Color.Secondary" Size="Size.Small">
-                            Chờ
-                        </MudButton>
-
-                    </div>
-                </MudListItem>
-
-                <MudDivider />
-
-                <!-- Lê Minh Châu -->
-                <MudListItem>
-                    <div class="d-flex align-center justify-content-between w-100">
-
-                        <div class="d-flex align-center">
-                            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="me-2">
-                                09:30
-                            </MudChip>
-
-                            <MudText Typo="Typo.body2" Class="font-weight-bold">
-                                Lê Minh Châu
-                            </MudText>
-
-                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="ms-2">
-                                Ho, sốt nhẹ
-                            </MudText>
-                        </div>
-
-                        <MudButton Variant="Variant.Outlined" Color="Color.Error" Size="Size.Small">
-                            Hủy
-                        </MudButton>
-
-                    </div>
-                </MudListItem>
-
-                <MudDivider />
-
-                <!-- Phạm Quốc Anh -->
-                <MudListItem>
-                    <div class="d-flex align-center justify-content-between w-100">
-
-                        <div class="d-flex align-center">
-
-                            <MudChip T="string" Size="Size.Small" Color="Color.Success" Variant="Variant.Outlined"
-                                     Class="me-2">
-                                Xong
-                            </MudChip>
-
-                            <MudText Typo="Typo.body2" Class="font-weight-bold">
-                                Phạm Quốc Anh
-                            </MudText>
-
-                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="ms-2">
-                                Khám tổng quát
-                            </MudText>
-
-                        </div>
-
-                        <MudButton Variant="Variant.Filled" Color="Color.Info" Size="Size.Small">
-                            Hoàn tất
-                        </MudButton>
-                    </div>
-                </MudListItem>
+                    </MudListItem>
+                }
                 
             </MudList>
 
@@ -162,24 +130,25 @@
     </MudItem>
 
 
-            <!-- ========================= -->
-            <!-- LỊCH LÀM VIỆC TRONG TUẦN -->
-            <!-- ========================= -->
+    <!-- ========================= -->
+    <!-- LỊCH LÀM VIỆC TRONG TUẦN -->
+    <!-- ========================= -->
     <MudItem xs="12" lg="6">
 
         <MudPaper Elevation="4" Class="h-100">
 
-            <MudText Typo="Typo.subtitle1" Class="pa-2  text-center" Style="font-weight: 700">
+            <MudText Typo="Typo.subtitle1" Class="pa-2 text-center " Style="font-weight: 700;">
                 Lịch làm việc trong tuần
             </MudText>
 
             <MudDivider />
 
-            <MudTable Items="@ScheduleItems" Dense="true" Hover="true" Bordered="true" Striped="false" Elevation="0" Class="ma-4">
+            <MudTable Items="@ScheduleItems" Dense="true" Hover="true" Bordered="true" Striped="true" Elevation="0"
+                      Class="ma-4">
 
                 <HeaderContent>
 
-                    <MudTh Style="width:80px" >
+                    <MudTh Style="width:80px">
                         Giờ
                     </MudTh>
 
@@ -203,7 +172,7 @@
                         @if (!string.IsNullOrEmpty(context.Mon))
                         {
                             
-                                @RenderShift(context.Mon)
+                            @RenderShift(context.Mon)
                             
                         }
                     </MudTd>
@@ -212,7 +181,7 @@
                         @if (!string.IsNullOrEmpty(context.Tue))
                         {
                             
-                                @RenderShift(context.Tue)
+                            @RenderShift(context.Tue)
                             
                         }
                     </MudTd>
@@ -221,7 +190,7 @@
                         @if (!string.IsNullOrEmpty(context.Wed))
                         {
                             
-                                @RenderShift(context.Wed)
+                            @RenderShift(context.Wed)
                             
                         }
                     </MudTd>
@@ -230,7 +199,7 @@
                         @if (!string.IsNullOrEmpty(context.Thu))
                         {
                             
-                                @RenderShift(context.Thu)
+                            @RenderShift(context.Thu)
                             
                         }
                     </MudTd>
@@ -239,7 +208,7 @@
                         @if (!string.IsNullOrEmpty(context.Fri))
                         {
                             
-                                @RenderShift(context.Fri)
+                            @RenderShift(context.Fri)
                             
                         }
                     </MudTd>
@@ -256,6 +225,116 @@
 
 
 @code {
+
+
+
+    private List<AppointmentModel> Appointments = new();
+    
+    private const string Waiting = "Waiting";
+    private const string Confirmed = "Confirmed";
+    private const string InProgress = "InProgress";
+    private const string Completed = "Completed";
+    private const string Cancelled = "Cancelled";
+
+
+    protected override Task OnInitializedAsync()
+    {
+        Appointments = new List<AppointmentModel>
+        {
+            new()
+            {
+                Id = 1,
+                PatientId = 1,
+                PatientName = "Nguyễn Thị Lan",
+                AppointmentTime = DateTime.Today.AddHours(8).AddMinutes(30),
+                Reason = "Đau đầu, chóng mặt",
+                Status = Waiting,
+            },
+            new()
+            {
+                Id = 2,
+                PatientId = 2,
+                PatientName = "Trần Văn Bình",
+                AppointmentTime = DateTime.Today.AddHours(9),
+                Reason = "Tái khám huyết áp",
+                Status = Confirmed
+            },
+            new()
+            {
+                Id = 3,
+                PatientId = 3,
+                PatientName = "Lê Minh Châu",
+                AppointmentTime = DateTime.Today.AddHours(9).AddMinutes(30),
+                Reason = "Ho, sốt nhẹ",
+                Status = Confirmed
+            },
+            new()
+            {
+                Id = 4,
+                PatientId = 4,
+                PatientName = "Phạm Quốc Anh",
+                AppointmentTime = DateTime.Today.AddHours(8),
+                Reason = "Khám tổng quát",
+                Status = Completed
+            },
+        };
+
+        return Task.CompletedTask;
+    }
+
+    <!-- Nút tiếp nhận -->
+    private void AcceptAppointment(int id)
+    {
+        var appointment = Appointments.FirstOrDefault(a => a.Id == id);
+
+        if (appointment == null)
+            return;
+        
+        if (appointment.Status != Waiting)
+            return;
+
+        appointment.Status = InProgress;
+        appointment.CheckInTime = DateTime.Now;
+    }
+
+    <!-- Nút hoàn tất -->
+    private void CompleteAppointment(int id)
+    {
+        var appointment = Appointments.FirstOrDefault(a => a.Id == id);
+
+        if (appointment == null)
+            return;
+        
+        if (appointment.Status != InProgress)
+            return;
+
+        appointment.Status = Completed;
+        appointment.CheckInTime = DateTime.Now;
+    }
+
+    private void CancelAppointment(int id)
+    {
+        var appointment = Appointments.FirstOrDefault(a => a.Id == id);
+
+        if (appointment == null)
+            return;
+        
+        if (appointment.Status != Waiting)
+            return;
+        
+        appointment.Status = Cancelled;
+        StateHasChanged();
+    }
+
+    private class ScheduleItem
+    {
+        public string Time { get; set; } = "";
+        public string Mon { get; set; } = "";
+        public string Tue { get; set; } = "";
+        public string Wed { get; set; } = "";
+        public string Thu { get; set; } = "";
+        public string Fri { get; set; } = "";
+    }
 
     private List<ScheduleItem> ScheduleItems = new()
     {
@@ -300,49 +379,28 @@
         }
     };
 
-    private class ScheduleItem
+
+    private RenderFragment RenderShift(string shift)
+        => @<MudChip T="string" 
+                    Size="Size.Small" 
+                    Color="@GetShiftColor(shift)" 
+                    Variant="Variant.Filled">
+
+                    @shift
+
+            </MudChip>;
+
+    private Color GetShiftColor(string shift)
     {
-        public string Time { get; set; } = "";
-        public string Mon { get; set; } = "";
-        public string Tue { get; set; } = "";
-        public string Wed { get; set; } = "";
-        public string Thu { get; set; } = "";
-        public string Fri { get; set; } = "";
-    }
-
-    protected override void OnInitialized()
-    {
-        // Khởi tạo dữ liệu màn hình
-    }
-
-    public void Dispose()
-    {
-        // Giải phóng tài nguyên
-    }
-
-
-    private RenderFragment RenderShift(string shift) => builder =>
-    {
-        if (string.IsNullOrEmpty(shift))
-            return;
-
-        if (shift == "Ca sáng")
+        return shift switch
         {
-            builder.OpenComponent<MudChip<string>>(0);
-            builder.AddAttribute(1, "Color", Color.Info);
-            builder.AddAttribute(2, "Size", Size.Small);
-            builder.AddAttribute(3, "Text", "Ca sáng");
-            builder.CloseComponent();
-        }
+            "Ca sáng" => Color.Info,
+            "Ca chiều" => Color.Error,
+            _ => Color.Default
+        };
+    }
 
-        else if (shift == "Ca chiều")
-        {
-            builder.OpenComponent<MudChip<string>>(0);
-            builder.AddAttribute(1, "Color", Color.Warning);
-            builder.AddAttribute(2, "Size", Size.Small);
-            builder.AddAttribute(3, "Text", "Ca chiều");
-            builder.CloseComponent();
-        }
-    };
+
+
 }
 

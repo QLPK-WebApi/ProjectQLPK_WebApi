@@ -15,27 +15,30 @@ public class RepositoryBase<T> : IRepository<T> where T : BaseEntity
         _context = context;
         _dbSet = context.Set<T>();
     }
+
     public async Task AddAsync(T entity, CancellationToken ct = default)
     {
-        await _dbSet.AddAsync(entity);
-        await _context.SaveChangesAsync();
+        _dbSet.Add(entity);
+        await _context.SaveChangesAsync(ct);
     }
-
 
 
     public void DeleteAsync(T entity)
         => _dbSet.Remove(entity);
-
-    public Task<T?> GetByIdAsync(int id, CancellationToken ct = default)
-    {
-        return _dbSet.FirstOrDefaultAsync(x => x.Id == id, ct);
-    }
-
+    
     public async Task UpdateAsync(T entity, CancellationToken ct = default)
     {
         _dbSet.Update(entity);
         await _context.SaveChangesAsync(ct);
     }
+
+    public Task<T?> GetByIdAsync(int id, CancellationToken ct = default)
+    {
+        return _dbSet.FirstOrDefaultAsync(x => x.Id == id, ct);
+    }
+    
+
+    
 
 
 }

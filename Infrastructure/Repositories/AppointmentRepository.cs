@@ -13,7 +13,7 @@ public class AppointmentRepository : RepositoryBase<Appointment>, IAppointmentRe
     {
     }
     
-            // IQueryable<> -> the query is not excuted
+            // IQueryable<> -> the query is not excuted (truy vấn chưa thực thi)
     private IQueryable<Appointment> WithRelations() //Avoid multiple queries to load related data (tránh load từng cái riêng lẻ)
     {
         return _context.Appointments 
@@ -23,36 +23,39 @@ public class AppointmentRepository : RepositoryBase<Appointment>, IAppointmentRe
 
     public async Task<(IReadOnlyList<Appointment> Items, int TotalCount)> GetPagedAsync(int pageIndex, int pageSize, string? keyword, CancellationToken ct = default)
     {
-        var query = WithRelations().AsNoTracking(); // off tracking ( tắt theo dõi của EF)
-
-        if (!string.IsNullOrEmpty(keyword))
+        var query = WithRelations().AsNoTracking(); // off tracking ( tắt theo dõi của EF để giảm Memory )
+        
+        
+        if (!string.IsNullOrWhiteSpace(keyword)) // có keyword
         {
-            var k = keyword.Trim();
-            query = query.Where(a => a.Patient.User.FullName.Contains(k) || a.Doctor.User.FullName.Contains(k) || 
-            (a.Reason ?? "" ).Contains(k));
+            var k = keyword.Trim(); // loại bỏ khoảng trắng
+            query = query.Where(a => a.Patient.User.FullName.Contains(k) || a.Doctor.User.FullName.Contains(k) || (a.Reason ?? "").Contains(k));
         }
 
         var total = await query.CountAsync(ct);
         var items = await query
-            .OrderByDescending(a => a.AppointmentTime) // latest time 
-            .Skip((pageIndex - 1) * pageSize)
-            .Take(pageSize)
-            .ToListAsync(ct);
-
-        return (items, total);
+                .OrderByDescending(a => a.AppointmentTime) // latest time(lịch hẹn mới nhất)
+                .Skip((pageIndex-1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(ct);
+        
+        return (items,total);
+        
     }
 
 
 
 
-    public Task<bool> HasConflictAsync(int doctorId, DateTime time, int? excludeId, CancellationToken ct = default) 
-            =>_context.Appointments.AnyAsync(a =>
-        a.DoctorId == doctorId && a.AppointmentTime == time && a.Status != Domain.Enums.AppointmentStatus.Cancelled && (excludeId == null || a.Id != excludeId), ct);
+    public Task<bool> HasConflictAsync(int doctorId, DateTime time, int? excludeId, CancellationToken ct = default)
+    {
+        return _context.Appointments.AnyAsync(a => a.DoctorId == doctorId && a.AppointmentTime == time && a.Status != Domain.Enums.AppointmentStatus.Cancelled && (excludeId == null ||  a.Id != excludeId), ct);
+    }   // excludeId == null used when CreateAppointment
+        // a.Id != excludeId used when UpdateAppointment
     
-
     public Task<bool> PatientExistsAsync(int patientId, CancellationToken ct = default)
-        => _context.Patients.AnyAsync(p => p.Id == patientId, ct);
-
+    {
+        return _context.Patients.AnyAsync(p => p.Id == patientId, ct);
+    }
     public Task<bool> DoctorExistsAsync(int doctorId, CancellationToken ct = default)
         => _context.Doctors.AnyAsync(d => d.Id == doctorId, ct);
 

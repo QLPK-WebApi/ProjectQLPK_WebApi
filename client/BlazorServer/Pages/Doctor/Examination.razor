@@ -1,5 +1,10 @@
-@page "/doctor/examination"
-@implements IDisposable
+@page "/doctor/examination/"
+@using BlazorServer.Models
+@using BlazorServer.Services
+@inject PatientApiClient PatientApi
+@inject MedicalRecordApiClient MedicalRecordApi
+
+
 
 <PageTitle>Khám & bệnh án - QLPK</PageTitle>
 
@@ -13,254 +18,302 @@
     </MudText>
 </MudStack>
 
-<MudText Typo="Typo.body2" Color="Color.Secondary" >
+<MudText Typo="Typo.body2" Class="typo mb-2">
     Lập hồ sơ bệnh án - Chuẩn đoán &amp; kết luận
 </MudText>
 
-<MudGrid Spacing="3">
-    <MudItem xs="12" lg="3">
 
-        <MudPaper Elevation="1" Class="pa-4 h-100">
-            <MudStack AlignItems="AlignItems.Center">
-                <MudAvatar Size="Size.Large" Color="Color.Primary" Class="mb-2">
-                    NT
-                </MudAvatar>
+@if (!string.IsNullOrEmpty(_error))
+{
+    <MudAlert Severity="Severity.Error">
+        @_error
+    </MudAlert>
+}
+else if (_loading)
+{
+    <MudText>
+        Đang tải....
+    </MudText>
+}
+else if (SelectedPatient == null)
+{
+    <MudAlert Severity="Severity.Warning">
+        Không tìm thấy bệnh nhân
+    </MudAlert>
+}
+else
+{
+    <MudGrid Spacing="3">
+        <MudItem xs="12" lg="3">
 
-                <MudText Typo="Typo.h6">
-                    Nguyễn Thị Lan
-                </MudText>
+            <MudPaper Elevation="1" Class="pa-4 h-100">
+                <MudStack AlignItems="AlignItems.Center">
+                    <MudAvatar Size="Size.Large" Class="mb-2" Style="background-color: #89a341; color: white">
+                        NT
+                    </MudAvatar>
 
-                <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-3">
-                    Nữ · 34 tuổi · BN-00124
-                </MudText>
-            </MudStack>
-
-
-            <MudDivider Class="mb-2"/>
-
-
-            <MudList T="string "Dense="true">
-
-                <MudListItem>
-                    <MudText Typo="Typo.body2">
-                        <b>Số điện thoại:</b> 0901 234 778
+                    <MudText Typo="Typo.h6">
+                        @SelectedPatient.FullName
+                        @* Nguyễn Thị Lan *@
                     </MudText>
-                </MudListItem>
 
-                <MudListItem>
-                    <MudText Typo="Typo.body2">
-                        <b>Nhóm máu:</b> 0
+                    <MudText Typo="Typo.body2" Color="Color.Dark" Class="mb-3">
+                        @SelectedPatient.Gender ·
+                        @GetAge(SelectedPatient.DateOfBirth) tuổi · @SelectedPatient.PatientCode
                     </MudText>
-                </MudListItem>
-
-                <MudListItem>
-                    <MudText Typo="Typo.body2">
-                        <b>Dị ứng:</b> Penicillin
-                    </MudText>
-                </MudListItem>
-
-                <MudListItem>
-                    <MudText Typo="Typo.body2">
-                        <b>Tiền sử:</b> Viêm dạ dày (2024)
-                    </MudText>
-                </MudListItem>
-
-                <MudListItem>
-                    <MudText Typo="Typo.body2">
-                        <b>Bệnh nền:</b> Không
-                    </MudText>
-                </MudListItem>
-
-            </MudList>
-
-        </MudPaper> 
-
-    </MudItem>
+                </MudStack>
 
 
-    <MudItem xs="12" lg="6">
-        <MudPaper Elevation="1" Class="h-100">
-                    @* Header *@
-            <MudPaper Elevation="0" Class="pa-4" Style="backgroud-color: transparent;">
-                <MudText Typo="Typo.h6" Style="font-weight: 600;">
-                    Phiếu khám - 09/08/2026
-                </MudText>
+                <MudDivider Class="mb-2" />
+
+
+                <MudList T="string" Dense="true">
+
+                    <MudListItem>
+                        <MudText Typo="Typo.body2">
+                            <b>Số điện thoại:</b> @SelectedPatient.Phone
+                        </MudText>
+                    </MudListItem>
+
+                    <MudListItem>
+                        <MudText Typo="Typo.body2">
+                            <b>Nhóm máu:</b> @SelectedPatient.BloodType
+                        </MudText>
+                    </MudListItem>
+
+                    <MudListItem>
+                        <MudText Typo="Typo.body2">
+                            <b>Dị ứng:</b> @SelectedPatient.Allergy
+                        </MudText>
+                    </MudListItem>
+
+                    <MudListItem>
+                        <MudText Typo="Typo.body2">
+                            <b>Tiền sử:</b> @SelectedPatient.MedicalHistory
+                        </MudText>
+                    </MudListItem>
+
+                    <MudListItem>
+                        <MudText Typo="Typo.body2">
+                            <b>Bệnh nền:</b> @SelectedPatient.ChronicDisease
+                        </MudText>
+                    </MudListItem>
+
+                </MudList>
 
             </MudPaper>
 
-            <MudDivider />
+        </MudItem>
 
-                        @* Nội dung *@
-            <MudStack Spacing="3" Class="pa-4">
 
-                <MudTextField T="string" 
-                            Label="Lý do khám" 
-                            Variant="Variant.Outlined" 
-                            @bind-Value="Reason" 
-                            Placeholder="Nhập lý do khám..."/>
+        <MudItem xs="12" lg="6">
+            <MudPaper Elevation="1" Class="h-100">
+                @* Header *@
+                <MudPaper Elevation="0" Class="pa-4" Style="background-color: transparent;">
+                    <MudText Typo="Typo.h6" Style="font-weight: 600;">
+                        Phiếu khám - @DateTime.Today.ToString("dd/MM/yyyy")
+                    </MudText>
 
-                <MudTextField T="string"
-                            Label="Triệu chứng / khám lâm sàng"
-                            Variant="Variant.Outlined"
-                            Lines="4"
-                            @bind-Value="Symptoms"
-                            Placeholder="Mạch, huyết áp, nhiệt độ, triệu chứng..." />
+                </MudPaper>
+
+                <MudDivider />
+
+                @* Nội dung *@
+                <MudStack Spacing="3" Class="pa-4">
+
+                    <MudTextField T="string" Label="Lý do khám" Variant="Variant.Outlined" @bind-Value="Reason"
+                                  Placeholder="Nhập lý do khám..." />
+
+                    <MudTextField T="string" Label="Triệu chứng / khám lâm sàng" Variant="Variant.Outlined" Lines="4"
+                                  @bind-Value="Symptoms" Placeholder="Mạch, huyết áp, nhiệt độ, triệu chứng..." />
                 
-                <MudTextField T="string"
-                Label="Chẩn đoán"
-                Variant="Variant.Outlined"
-                @bind-Value="Diagnosis"
-                Placeholder="VD: Rối loạn tiền đình" />
+                    <MudTextField T="string" Label="Chẩn đoán" Variant="Variant.Outlined" @bind-Value="Diagnosis"
+                                  Placeholder="VD: Rối loạn tiền đình" />
 
-                <MudTextField T="string" Label="Kết luận & hướng xử trí" Variant="Variant.Outlined" Lines="3"
-                              @bind-Value="Conclusion" Placeholder="Nhập kết luận và hướng xử trí..." />
-            </MudStack>
+                    <MudTextField T="string" Label="Kết luận & hướng xử trí" Variant="Variant.Outlined" Lines="3"
+                                  @bind-Value="Conclusion" Placeholder="Nhập kết luận và hướng xử trí..." />
+                </MudStack>
 
-            <MudDivider />
+                <MudDivider />
 
-            @* Footer *@
-            <MudStack Row="true"
-                      Justify="Justify.SpaceBetween"
-                      AlignItems="AlignItems.Center"
-                      Class="pa-4">
 
-                <MudStack Row="true" Spacing="2">
+                @* Footer *@
+                <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="pa-4">
 
-                    <MudButton Variant="Variant.Outlined"
-                               Color="Color.Default"
-                               Href="/doctor/orders">
-                        + Chỉ định
-                    </MudButton>
+                    <MudStack Row="true" Spacing="2">
 
-                    <MudButton Variant="Variant.Outlined"
-                               Color="Color.Default"
-                               Href="/doctor/prescription">
-                        + Kê đơn
+                        <MudButton Variant="Variant.Outlined" Color="Color.Default" Href="/doctor/orders">
+                            + Chỉ định
+                        </MudButton>
+
+                        <MudButton Variant="Variant.Outlined" Color="Color.Default" Href="/doctor/prescription">
+                            + Kê đơn
+                        </MudButton>
+
+                    </MudStack>
+
+                    <MudButton Variant="Variant.Filled" Color="Color.Dark" 
+                    OnClick="SaveExamination"
+                    Disabled="@_saving">
+                        @(_saving ? "Đang lưu..." : "Lưu bệnh án")
+                        Lưu bệnh án
                     </MudButton>
 
                 </MudStack>
 
-                <MudButton Variant="Variant.Filled"
-                           Color="Color.Dark"
-                           OnClick="SaveExamination">
-                    Lưu bệnh án
-                </MudButton>
-
-            </MudStack>
-
-        </MudPaper>
-    </MudItem>
+            </MudPaper>
+        </MudItem>
 
 
-    @* =========================
+        @* =========================
        CỘT PHẢI - LỊCH SỬ KHÁM
        ========================= *@
-    <MudItem xs="12" lg="3">
-        <MudPaper Elevation="1" Class="h-100">
+        <MudItem xs="12" lg="3">
+            <MudPaper Elevation="1" Class="h-100">
 
-            <MudText Typo="Typo.h6"
-                     Style="font-weight: 600;"
-                     Class="pa-4">
-                Lịch sử khám
-            </MudText>
-
-            <MudDivider />
-
-            <MudList T="string" Dense="true">
-
-                <MudListItem>
-                    <MudStack Spacing="0">
-                        <MudText Typo="Typo.caption"
-                                 Color="Color.Secondary">
-                            12/05/2026
-                        </MudText>
-
-                        <MudText Typo="Typo.body1"
-                                 Style="font-weight: 600;">
-                            Viêm họng cấp
-                        </MudText>
-
-                        <MudText Typo="Typo.caption"
-                                 Color="Color.Secondary">
-                            BS. Nguyễn Văn Hoàng
-                        </MudText>
-                    </MudStack>
-                </MudListItem>
+                <MudText Typo="Typo.h6" Style="font-weight: 600;" Class="pa-4">
+                    Lịch sử khám
+                </MudText>
 
                 <MudDivider />
 
-                <MudListItem>
-                    <MudStack Spacing="0">
-                        <MudText Typo="Typo.caption"
-                                 Color="Color.Secondary">
-                            28/04/2026
-                        </MudText>
+                <MudList T="MedicalRecordModel" Dense="true">
 
-                        <MudText Typo="Typo.body1"
-                                 Style="font-weight: 600;">
-                            Viêm dạ dày
-                        </MudText>
+                    @foreach (var item in MedicalRecords)
+                    {
+                        <MudListItem>
+                            <MudStack Spacing="0">
+                                <MudText Typo="Typo.caption">
+                                    @item.ExaminationDate.ToString("dd/MM/yyyy")
+                                </MudText>
 
-                        <MudText Typo="Typo.caption"
-                                 Color="Color.Secondary">
-                            BS. Trần Thu Hà
-                        </MudText>
-                    </MudStack>
-                </MudListItem>
+                                <MudText Typo="Typo.caption" Style="font-weight: 600;">
+                                    @item.Diagnosis
+                                </MudText>
 
-                <MudDivider />
+                                <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                    @item.DoctorName
+                                </MudText>
+                            </MudStack>
+                        </MudListItem>
 
-                <MudListItem>
-                    <MudStack Spacing="0">
-                        <MudText Typo="Typo.caption"
-                                 Color="Color.Secondary">
-                            15/01/2026
-                        </MudText>
+                        <MudDivider />
+                    
+                    }
+                
 
-                        <MudText Typo="Typo.body1"
-                                 Style="font-weight: 600;">
-                            Khám tổng quát
-                        </MudText>
+                </MudList>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+}
 
-                        <MudText Typo="Typo.caption"
-                                 Color="Color.Secondary">
-                            BS. Nguyễn Văn Hoàng
-                        </MudText>
-                    </MudStack>
-                </MudListItem>
 
-            </MudList>
-        </MudPaper>
-    </MudItem>
-</MudGrid>
 
 
 @code{
 
-    private string Reason { get; set; } = "Đau đầu, chóng mặt 3 ngày";
+    private PatientModel? SelectedPatient;
 
-    private string Symptoms { get; set; } = "";
+    private List<MedicalRecordModel> MedicalRecords = new();
 
-    private string Diagnosis { get; set; } = "";
+    private string Reason = "";
+    private string Symptoms = "";
+    private string Diagnosis = "";
+    private string Conclusion = "";
 
-    private string Conclusion { get; set; } = "";
+    private string Message = "";
+    private bool _loading;
+    private string? _error;
+    private bool _saving;
+    protected override Task OnInitializedAsync()
+            => LoadAsync(1);
 
 
-    protected override void OnInitialized()
+    private async Task LoadAsync(int id)
     {
-        // Khởi tạo dữ liệu màn hình
+        try
+        {
+            _loading = true;
+            _error = null;
+
+            SelectedPatient = await PatientApi.GetByIdAsync(id);
+
+            MedicalRecords = await MedicalRecordApi.GetByPatientIdAsync(id);
+        }
+        catch (ApiException ex) {_error = ex.Message;}
+        catch {_error = "Không kết nối được tới API.";}
+
+        finally { _loading = false;}
+
+
     }
 
 
-    private void SaveExamination()
+    // Tính tuổi
+    private int GetAge(DateTime dateOfBirth)
+    {
+        var today = DateTime.Today;
+
+        int age = today.Year - dateOfBirth.Year;
+
+        if (dateOfBirth.Date > today.AddYears(-age))
+            age--;
+
+        return age;
+    }
+
+    private async Task SaveExamination()
     {
         // TODO: Lưu bệnh án
+        if (string.IsNullOrWhiteSpace(Reason))
+        {
+            Message = "Vui lòng nhập lý do khám!";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(Diagnosis))
+        {
+            Message = "Vui lòng nhập chuẩn đoán!";
+            return;
+        }
+
+        try
+        {
+            _saving = true;
+            Message = "";
+            _error = null;
+
+            var request = new CreateMedicalRecordModel
+            {
+                PatientId = SelectedPatient!.Id,
+                Reason = Reason,
+                Symptoms = Symptoms,
+                Diagnosis = Diagnosis,
+                Conclusion = Conclusion
+            };
+            
+            //  Gọi Api lưu bệnh án 
+            await MedicalRecordApi.CreateAsync(request);
+
+            // Tải lại lịch sử khám 
+            MedicalRecords = await MedicalRecordApi.GetByPatientIdAsync(SelectedPatient.Id);
+
+            Message = "Lưu bệnh án thành công!";
+
+
+            //Xóa nội dung đã nhập
+            Reason = "";
+            Symptoms = "";
+            Diagnosis = "";
+            Conclusion = "";
+        }
+        catch (ApiException ex) {_error = ex.Message;}
+        
+        finally { _saving = false;}
+
+        
     }
 
 
-
-    public void Dispose()
-    {
-
-    }
 }

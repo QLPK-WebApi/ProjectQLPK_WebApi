@@ -1,5 +1,5 @@
 @page "/doctor/prescription"
-@implements IDisposable
+@using BlazorServer.Models
 
 <PageTitle>Kê đơn thuốc - QLPK</PageTitle>
 
@@ -15,14 +15,14 @@
     </MudText>
     
 </MudStack>
-<MudText Typo="Typo.body2" Color="Color.Secondary" >
+<MudText Typo="Typo.body2" Class="typo" >
     Kê đơn thuốc · Liều dùng &amp; hướng dẫn
 </MudText>
 
 <!-- Thông tin bệnh nhân -->
 <MudPaper Elevation="1" Class="pa-3 mb-4">
     <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
-        <MudChip T="string" Color="Color.Primary" Variant="Variant.Outlined">
+        <MudChip T="string" Color="Color.Primary" Variant="Variant.Outlined" Style="background-color: rgb(224, 226, 222)">
             BN: Nguyễn Thị Lan · BN-00124 · Nữ · 34 tuổi
         </MudChip>
     </MudStack>
@@ -35,7 +35,7 @@
                       Variant="Variant.Outlined" Margin="Margin.Dense" Adornment="Adornment.Start"
                       AdornmentIcon="@Icons.Material.Filled.Search" FullWidth="true" />
 
-        <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="AddMedicine" Style="white-space: nowrap;">
+        <MudButton Variant="Variant.Outlined" Class="ma-1" Color="Color.Primary" OnClick="AddMedicine" Style="white-space: nowrap;">
             Thêm vào đơn
         </MudButton>
     </MudStack>
@@ -59,7 +59,7 @@
         <RowTemplate>
             <MudTd DataLabel="Tên thuốc">
                 <MudText Typo="Typo.body2" Style="font-weight: 600;">
-                    @context.Name
+                    @context.MedicineName
                 </MudText>
             </MudTd>
 
@@ -132,87 +132,153 @@
 </MudStack>
 
 @code {
+    private PatientModel SelectedPatient = new();
+    private PrescriptionModel Prescriptions = new();
+    private List<MedicineModel> Catalog = new();
+    private List<PrescriptionDetailModel> Medicines = new();
 
     private string SearchMedicine = string.Empty;
-
     private string DoctorNote = string.Empty;
+    private string Message = "";
+    private bool _loading;
+    private bool _saving;
 
-    private List<MedicineItem> Medicines = new()
-    {
-        new MedicineItem
-        {
-            Name = "Paracetamol 500mg",
-            Dosage = "1 viên x 3 lần/ngày",
-            Quantity = 15,
-            Instruction = "Uống sau ăn"
-        },
-        new MedicineItem
-        {
-            Name = "Betaserc 16mg",
-            Dosage = "1 viên x 2 lần/ngày",
-            Quantity = 10,
-            Instruction = "Uống sáng - chiều"
-        },
-        new MedicineItem
-        {
-            Name = "Vitamin B1-B6-B12",
-            Dosage = "1 viên/ngày",
-            Quantity = 7,
-            Instruction = "Uống buổi sáng"
-        }
-    };
+
 
     protected override void OnInitialized()
     {
         // Khởi tạo dữ liệu màn hình
+        SelectedPatient = new PatientModel
+        {
+            Id = 1,
+            PatientCode = "BN-001",
+            FullName = "Nguyễn Thị Lan",
+            Gender = "Nữ",
+            DateOfBirth = new DateTime(1992, 5, 10)
+        };
+
+        Medicines = new List<PrescriptionDetailModel>
+        {
+            new()
+            {
+                MedicineId = 1,
+                MedicineName = "Paracetamol-500mg",
+                Dosage = "1 viên x 3 lần/ngày",
+                Quantity = 15,
+                Instruction = "Uống sau ăn"
+            },
+            new()
+            {
+                MedicineId = 2,
+                MedicineName = "Betaserc",
+                Dosage = "1 viên x 2 lần/ngày",
+                Quantity = 10,
+                Instruction = "Uống sáng-chiều, sau ăn"
+            }
+        };
     }
 
     private void AddMedicine()
     {
         if (string.IsNullOrWhiteSpace(SearchMedicine))
-            return;
-
-        Medicines.Add(new MedicineItem
         {
-            Name = SearchMedicine,
+            Message = "Vui lòng nhập tên thuốc!";
+            return;
+        }
+
+        var medicine = Catalog.FirstOrDefault(m => m.Name.Contains(SearchMedicine, StringComparison.OrdinalIgnoreCase));
+        if (medicine == null)
+        {
+            Message = "Không tìm thấy thuốc trong danh mục!";
+            return;
+        }
+        if (Medicines.Any(m => m.MedicineId == medicine.Id))
+        {
+            Message = "Thuốc đã có trong đơn!";
+            return;
+        }
+
+        Medicines.Add(new PrescriptionDetailModel
+        {
+            MedicineId = medicine.Id,
+            MedicineName = medicine.Name,
             Dosage = "",
-            Quantity = 1,
             Instruction = ""
         });
 
-        SearchMedicine = string.Empty;
+        SearchMedicine = "";
+        Message = "";
     }
 
-    private void RemoveMedicine(MedicineItem medicine)
+    private void RemoveMedicine(PrescriptionDetailModel medicine)
     {
         Medicines.Remove(medicine);
     }
 
+
+    private bool ValidateMedicines()
+    {
+        if (Medicines.Count == 0)
+        {
+            Message = "Vui lòng thêm ít nhất một loại thuốc!";
+            return false;
+        }
+        foreach (var item in Medicines)
+        {
+            if(item.Quantity <= 0)
+            {
+                Message = $"Số lượng {item.MedicineName} không hợp lệ!";
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(item.Dosage))
+            {
+                Message = $"Vui lòng nhập liều dùng của {item.MedicineName}!";
+                return false;
+            }
+        }
+
+        return true;
+    }
     private void SaveDraft()
     {
         // Lưu nháp
+        if (!ValidateMedicines())
+            return;
+
+        Prescriptions = new PrescriptionModel
+        {
+            PatientId = SelectedPatient.Id,
+            PatientName = SelectedPatient.FullName,
+            PrecriptionDate = DateTime.Now,
+            Details = Medicines.ToList(),
+            Status = "Draft"
+        };
+
+        Message = "Đã tạo dữ liệu đơn thuốc nháp!";
     }
 
     private void SaveAndPrint()
     {
         // Lưu đơn và in đơn
+        if (!ValidateMedicines())
+            return;
+
+        Prescriptions = new PrescriptionModel
+        {
+            PatientId = SelectedPatient.Id,
+            PatientName = SelectedPatient.FullName,
+            PrecriptionDate = DateTime.Now,
+            Details = Medicines.ToList(),
+            Status = "Completed"
+        };
+        
+        Message = "Đơn thuốc đã được chuẩn bị để in!";
     }
 
-    public void Dispose()
-    {
-        // Giải phóng tài nguyên nếu có
-    }
+    
 
-    public class MedicineItem
-    {
-        public string Name { get; set; } = string.Empty;
-
-        public string Dosage { get; set; } = string.Empty;
-
-        public int Quantity { get; set; }
-
-        public string Instruction { get; set; } = string.Empty;
-    }
+    
 }
 
 

@@ -83,7 +83,9 @@ builder.Services.AddSwaggerGen(c =>
 
 // DI Service
 builder.Services.AddScoped<IAuthService, AuthService>();
+
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IUserService,UserService>();
 builder.Services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
 
 builder.Services.AddScoped<IAppointmentRepository, AppointmentRepository>();

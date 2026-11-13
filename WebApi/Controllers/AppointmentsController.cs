@@ -33,6 +33,7 @@ public class AppointmentsController : ControllerBase
         CancellationToken ct = default)
     {
         var result = await _service.GetPagedAsync(pageIndex, pageSize, keyword, ct);
+        
         return Ok(new { message = "Thành công", data = result });
     }
 
@@ -41,10 +42,6 @@ public class AppointmentsController : ControllerBase
     public async Task<IActionResult> GetById(int id, CancellationToken ct)
     {
         var dto = await _service.GetByIdAsync(id, ct);
-        if (dto is null)
-        {
-            return NotFound(new { message = "Lịch hẹn không tồn tại" });
-        }
 
         return Ok(new { message = "Thành công", data = dto });
     }
@@ -69,13 +66,6 @@ public class AppointmentsController : ControllerBase
         return Ok(new { message = "Cập nhật thành công", data = updated });
     }
 
-    [HttpDelete("{id:int}")]
-    [Authorize(Roles = "Admin, Receptionist")]
-    public async Task<IActionResult> Delete(int id, CancellationToken ct)
-    {
-        await _service.DeleteAsync(id, ct);
-        return Ok(new { message = "Đã hủy lịch hẹn." });
-    }
 
 
     [HttpPut("{id:int}/status")]
@@ -86,4 +76,11 @@ public class AppointmentsController : ControllerBase
     }
 
 
+    [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Admin, Receptionist")]
+    public async Task<IActionResult> Delete(int id, CancellationToken ct)
+    {
+        await _service.DeleteAsync(id, ct);
+        return Ok(new { message = "Đã hủy lịch hẹn." });
+    }
 }

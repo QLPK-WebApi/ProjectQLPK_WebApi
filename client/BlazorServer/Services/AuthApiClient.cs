@@ -1,3 +1,4 @@
+using System.Text.Json;
 using BlazorServer.Models;
 
 
@@ -16,7 +17,7 @@ public class AuthApiClient
             throw new ApiException(await ReadMessageAsync(res, ct));
 
         var body = await res.Content.ReadFromJsonAsync<ApiResponse<LoginResponse>>(cancellationToken: ct);
-        return body!.Data! ;
+        return body!.Data!;
     }
 
     internal static async Task<string> ReadMessageAsync(HttpResponseMessage res, CancellationToken ct) // đọc và thông báo lỗi(message) từ HTTP response khi gọi API
@@ -24,9 +25,10 @@ public class AuthApiClient
         try
         {
             var err = await res.Content.ReadFromJsonAsync<ApiResponse<object>>(cancellationToken: ct);
-            if (!string.IsNullOrWhiteSpace(err?.Message)) return err.Message;   // nếu hợp lệ -> trả về message từ server
+            if (!string.IsNullOrWhiteSpace(err?.Message)) 
+                return err.Message;   // nếu hợp lệ -> trả về message từ server
         }
-        catch { /* ignore */ }
+        catch (JsonException){/* ignore */}
         return $"Lỗi {(int)res.StatusCode}";
     }
 }

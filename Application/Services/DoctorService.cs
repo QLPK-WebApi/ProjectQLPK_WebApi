@@ -66,7 +66,7 @@ public class DoctorService : IDoctorService
                 Address = dto.Address,
                 RoleId = role.Id,
                 IsActive = true,
-                CreatedAt = DateTime.UtcNow,
+                CreatedAt = dto.CreatedAt,
             };
             await _userRepo.AddAsync(user, ct);
 

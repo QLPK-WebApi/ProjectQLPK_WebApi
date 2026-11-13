@@ -1,4 +1,7 @@
 @page "/admin/catalog"
+@using System.Reflection.Emit
+@using BlazorServer.Models
+@using BlazorServer.Services
 
 <PageTitle>Quản lý danh mục - QLPK</PageTitle>
 
@@ -23,7 +26,7 @@
 
 
     <!-- ==================== MÔ TẢ ==================== -->
-    <MudText Typo="Typo.body2" Color="Color.Secondary" Style="opacity: 0.5">
+    <MudText Typo="Typo.body2"  Class="typo">
         Chuyên khoa / Bác sĩ & chuyên khoa / Dịch vụ / Thuốc & tồn kho
     </MudText>
 
@@ -31,29 +34,32 @@
     <!-- ==================== TAB + BUTTON ==================== -->
     <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
 
-        <MudTabs Rounded="true" Elevation="0" Color="Color.Info">
+        <MudTabs Rounded="true" Elevation="2" Color="Color.Default"
+        @bind-ActivePanelIndex="ActiveTabIndex">
 
-            <MudTabPanel Text="Chuyên khoa">
+            <MudTabPanel Text="Chuyên khoa" Icon="@Icons.Material.Filled.MedicalServices">
             </MudTabPanel>
 
-            <MudTabPanel Text="Bác sĩ">
+            <MudTabPanel Text="Bác sĩ" Icon="@Icons.Material.Filled.People">
             </MudTabPanel>
 
-            <MudTabPanel Text="Dịch vụ">
+            <MudTabPanel Text="Dịch vụ" Icon="@Icons.Material.Filled.MedicalInformation">
             </MudTabPanel>
 
-            <MudTabPanel Text="Thuốc">
+            <MudTabPanel Text="Thuốc" Icon="@Icons.Material.Filled.Medication">
             </MudTabPanel>
 
         </MudTabs>
 
 
-        <MudButton Variant="Variant.Filled" Color="Color.Warning" Style="opacity:0.8" StartIcon="@Icons.Material.Filled.Add">
 
+        <MudButton Variant="Variant.Filled" Color="Color.Warning" StartIcon="@Icons.Material.Filled.Add"
+        OnClick="AddNew">
+            
             Thêm mới
 
         </MudButton>
-
+        
     </MudStack>
 
 
@@ -71,7 +77,8 @@
 
                     <MudText Typo="Typo.subtitle1" Style="font-weight: 600;">
 
-                        Danh sách chuyên khoa
+                        @GetListTitle()
+                        @* Danh sách chuyên khoa *@
 
                     </MudText>
 
@@ -79,56 +86,172 @@
 
                 <MudDivider />
 
+                @if (ActiveTabIndex == 0)
+                {
+                    <MudTable T="SpecialtyModel" Items="_specialties" Hover="true" Striped="true" Dense="true">
 
-                <!-- Table -->
-                <MudTable T="SpecialtyModel" Items="_specialties" Hover="true" Striped="true" Dense="true">
+                        <HeaderContent>
 
-                    <HeaderContent>
+                            <MudTh>Id</MudTh>
 
-                        <MudTh>Mã</MudTh>
+                            <MudTh>Tên chuyên khoa</MudTh>
 
-                        <MudTh>Tên chuyên khoa</MudTh>
+                            <MudTh>Mô tả</MudTh>
 
-                        <MudTh>Mô tả</MudTh>
+                            <MudTh Style="text-align: right;">
+                                Thao tác
+                            </MudTh>
 
-                        <MudTh Style="text-align: right;">
-                            Thao tác
-                        </MudTh>
-
-                    </HeaderContent>
+                        </HeaderContent>
 
 
-                    <RowTemplate Context="specialty">
+                        <RowTemplate Context="specialty">
 
-                        <MudTd DataLabel="Mã">
-                            @specialty.Code
-                        </MudTd>
+                            <MudTd DataLabel="Mã">
+                                @specialty.Id
+                            </MudTd>
 
-                        <MudTd DataLabel="Tên chuyên khoa">
-                            @specialty.Name
-                        </MudTd>
+                            <MudTd DataLabel="Tên chuyên khoa">
+                                @specialty.Name
+                            </MudTd>
 
-                        <MudTd DataLabel="Mô tả">
-                            @specialty.Description
-                        </MudTd>
+                            <MudTd DataLabel="Mô tả">
+                                @specialty.Description
+                            </MudTd>
 
-                        <MudTd DataLabel="Thao tác">
+                            <MudTd DataLabel="Thao tác">
 
-                            <MudStack Row="true" Justify="Justify.FlexEnd" Spacing="1">
+                                <MudStack Row="true" Justify="Justify.FlexEnd" Spacing="1">
 
-                                <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Primary"
-                                               Size="Size.Small" Title="Sửa" />
+                                    <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Primary"
+                                                Size="Size.Small" Title="Sửa" />
 
-                                <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error"
-                                               Size="Size.Small" Title="Xóa" />
+                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error"
+                                                Size="Size.Small" Title="Xóa" />
 
-                            </MudStack>
+                                </MudStack>
 
-                        </MudTd>
+                            </MudTd>
 
-                    </RowTemplate>
+                        </RowTemplate>
 
-                </MudTable>
+                    </MudTable>
+                }
+
+                else if (ActiveTabIndex == 1)
+                {
+                    <MudTable T="DoctorModel"
+                            Items="_doctors"
+                            Hover="true"
+                            Striped="true"
+                            Dense="true">
+
+                        <HeaderContent>
+                            <MudTh>Id</MudTh>
+                            <MudTh>Họ tên</MudTh>
+                            <MudTh>Chuyên khoa</MudTh>
+                            <MudTh Style="text-align: right;">Thao tác</MudTh>
+                        </HeaderContent>
+
+                        <RowTemplate Context="doctor">
+                            <MudTd>@doctor.Id</MudTd>
+                            <MudTd>@doctor.Name</MudTd>
+                            <MudTd>@doctor.SpecialtyName</MudTd>
+                            <MudTd>
+                                <MudIconButton
+                                    Icon="@Icons.Material.Filled.Edit"
+                                    Color="Color.Primary"
+                                    Size="Size.Small" />
+                                
+                                <MudIconButton 
+                                    Icon="@Icons.Material.Filled.Delete" 
+                                    Color="Color.Error"
+                                    Size="Size.Small"/>
+                            </MudTd>
+
+                        </RowTemplate>
+
+                    </MudTable>
+                }
+
+                else if (ActiveTabIndex == 2)
+                {
+                    <MudTable T="ServiceModel"
+                            Items="_services"
+                            Hover="true"
+                            Striped="true"
+                            Dense="true">
+                    
+                        <HeaderContent>
+                            <MudTh>Id</MudTh>
+                            <MudTh>Tên dịch vụ</MudTh>
+                            <MudTh>Mã dịch vụ</MudTh>
+                            <MudTh>Giá</MudTh>
+                            <MudTh>Mô tả</MudTh>
+                            <MudTh Style="text-align: right;">Thao tác</MudTh>
+                        </HeaderContent>
+
+
+                        <RowTemplate Context="service">
+                            <MudTd>@service.Id</MudTd>
+                            <MudTd>@service.Name</MudTd>
+                            <MudTd>@service.Code</MudTd>
+                            <MudTd>@service.Price.ToString("N0") VNĐ</MudTd>
+                            <MudTd>@service.Description</MudTd>
+
+
+                            <MudTd>
+                                <MudIconButton
+                                    Icon="@Icons.Material.Filled.Edit"
+                                    Color="Color.Primary"
+                                    Size="Size.Small"/>
+                                
+                                <MudIconButton 
+                                    Icon="@Icons.Material.Filled.Delete"
+                                    Color="Color.Error"
+                                    Size="Size.Small"/>
+                            </MudTd>
+
+                        </RowTemplate>
+                    </MudTable>
+                }
+
+                else if (ActiveTabIndex == 3)
+                {
+                    <MudTable T="MedicineModel"
+                            Items="_medicines"
+                            Hover="true"
+                            Striped="true"
+                            Dense="true">
+
+                        <HeaderContent>
+                            <MudTh>Id</MudTh>
+                            <MudTh>Tên thuốc</MudTh>
+                            <MudTh>Mã thuốc</MudTh>
+                            <MudTh>Tồn kho</MudTh>
+                            <MudTh Style="text-align: right;">Thao tác</MudTh>
+                        </HeaderContent>
+
+                        <RowTemplate Context="medicine">
+                            <MudTd>@medicine.Id</MudTd>
+                            <MudTd>@medicine.Name</MudTd>
+                            <MudTd>@medicine.Code</MudTd>
+                            <MudTd>@medicine.Stock</MudTd>
+                            <MudTd>
+                                <MudIconButton 
+                                    Icon="@Icons.Material.Filled.Edit"
+                                    Color="Color.Primary"
+                                    Size="Size.Small"/>
+
+                                <MudIconButton 
+                                    Icon="@Icons.Material.Filled.Delete"
+                                    Color="Color.Error"
+                                    Size="Size.Small"/>
+
+                            </MudTd>
+                        </RowTemplate>
+                    </MudTable>
+                }
 
             </MudPaper>
 
@@ -144,8 +267,8 @@
                 <MudStack AlignItems="AlignItems.Center" Justify="Justify.Center" Style="padding: 16px;">
 
                     <MudText Typo="Typo.subtitle1" Style="font-weight: 600;">
-
-                        Thông tin danh mục
+                        @GetFormTitle()
+                        @* Thông tin danh mục *@
 
                     </MudText>
 
@@ -156,26 +279,139 @@
 
                 <!-- Form -->
                 <MudStack Spacing="2" Style="padding: 20px;">
+                    @if (ActiveTabIndex == 0)
+                    {
+                        <MudTextField T="string"
+                                    Label="Mã chuyên khoa"
+                                    Variant="Variant.Outlined"
+                                    Margin="Margin.Dense"/>
+                        
+                        <MudTextField T="string" 
+                                    Label="Tên chuyên khoa"
+                                    Variant="Variant.Outlined"
+                                    Margin="Margin.Dense"/>
+                        
+                        <MudSelect T="string" Label="-- Chuyên khoa liên quan --" Variant="Variant.Outlined" Margin="Margin.Dense">
 
-                    <!-- Mã -->
-                    <MudTextField T="string" Label="Mã" Placeholder="VD: Khoa Nội" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                            <MudSelectItem Value="@("Nội tổng quát")">
+                                Nội tổng quát
+                            </MudSelectItem>
+                            <MudSelectItem Value="@("Tim mạch")">
+                                Tim mạch
+                            </MudSelectItem>
+                            <MudSelectItem Value="@("Nội tiết")">
+                                Nội tiết 
+                            </MudSelectItem>
+                            <MudSelectItem Value="@("Hô hấp")">
+                                Hô hấp
+                            </MudSelectItem>
+                            <MudSelectItem Value="@("Tiêu hóa")">
+                                Tiêu hóa
+                            </MudSelectItem>
 
 
-                    <!-- Tên -->
-                    <MudTextField T="string" Label="Tên" Placeholder="VD: Nội tổng quát" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                        </MudSelect>
+
+                        <MudTextField T="string" 
+                                    Label="Mô tả"
+                                    Variant="Variant.Outlined"
+                                    Lines="2"/>
+                    }
+
+                    else if (ActiveTabIndex == 1)
+                    {
+                        <MudTextField T="string" 
+                                    Label="Mã bác sĩ"
+                                    Variant="Variant.Outlined"
+                                    Margin="Margin.Dense" />
+                        
+                        <MudTextField T="string"
+                                    Label="Họ và tên"
+                                    Variant="Variant.Outlined"
+                                    Margin="Margin.Dense" />
+                        
+                        <MudTextField T="string" 
+                                    Label="Số điện thoại"
+                                    Variant="Variant.Outlined"
+                                    Margin="Margin.Dense" />
+                        
+                        <MudSelect T="string"
+                                    Label="Chuyên khoa"
+                                    Variant="Variant.Outlined"
+                                    Margin="Margin.Dense">
+                            <MudSelectItem Value="@("NOI")">
+                                Nội tổng quát
+                            </MudSelectItem>
+
+                            <MudSelectItem Value="@("NHI")">
+                                Nhi khoa
+                            </MudSelectItem>
+                        </MudSelect>
+                    }
+
+                    else if (ActiveTabIndex == 2)
+                    {
+                        <MudTextField T="string"
+                                    Label="Mã dịch vụ"
+                                    Variant="Variant.Outlined"
+                                    Margin="Margin.Dense" />
+                        
+                        <MudTextField T="string"
+                                    Label="Tên dịch vụ"
+                                    Variant="Variant.Outlined"
+                                    Margin="Margin.Dense" />
+                        
+                        <MudNumericField T="decimal"
+                                        Label="Giá dịch vụ (VNĐ)"
+                                        Min="0"
+                                        Variant="Variant.Outlined"
+                                        Margin="Margin.Dense"/>
+                    }
+
+                    else if (ActiveTabIndex == 3)
+                    {
+                        <MudTextField T="string"
+                                    Label="Mã thuốc" 
+                                    Variant="Variant.Outlined"
+                                    Margin="Margin.Dense" />
+                        
+                        <MudTextField T="string" 
+                                    Label="Tên thuốc"
+                                    Variant="Variant.Outlined"
+                                    Margin="Margin.Dense" />
+                        
+                        <MudNumericField T="decimal" 
+                                        Label="Đơn giá (VNĐ)"
+                                        Min="0"
+                                        Variant="Variant.Outlined"
+                                        Margin="Margin.Dense" />
+                        
+                        <MudPaper Outlined="true" Style="padding: 16px;">
+
+                            <MudText Typo="Typo.body2" Style="font-weight: 600;" Color="Color.Error">
+
+                                Số lượng tồn kho
+
+                            </MudText>
+
+                            <MudNumericField T="int" Placeholder="0" Min="0" Variant="Variant.Outlined"
+                                             Margin="Margin.Dense" Class="mt-2" />
+
+                        </MudPaper>
+
+                        <MudTextField T="string"
+                                    Label="Mô tả"
+                                    Variant="Variant.Outlined"
+                                    Lines="2" />
+                    }
 
 
-                    <!-- Giá -->
-                    <MudNumericField T="decimal" Label="Giá dịch vụ (VNĐ)" Placeholder="0" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                    
 
 
                     <!-- Chuyên khoa -->
-                    <MudSelect T="string" Label="Chuyên khoa liên quan" Variant="Variant.Outlined" Margin="Margin.Dense">
-
-                        <MudSelectItem Value="@("")">
-                            -- Chọn chuyên khoa --
-                        </MudSelectItem>
-
+                    @* <MudSelect T="string" Label="-- Chuyên khoa liên quan --" Variant="Variant.Outlined" Margin="Margin.Dense">
+                        
                         <MudSelectItem Value="@("Nội tổng quát")">
                             Nội tổng quát
                         </MudSelectItem>
@@ -192,32 +428,7 @@
                             Tai mũi họng
                         </MudSelectItem>
 
-                    </MudSelect>
-
-
-                    <!-- Tồn kho -->
-                    <MudPaper Outlined="true" Style="padding: 16px;">
-
-                        <MudText Typo="Typo.body2" Style="font-weight: 600;" Color="Color.Error">
-
-                            Số lượng tồn kho
-
-                        </MudText>
-
-                        <MudText Typo="Typo.caption" Color="Color.Error">
-
-                            Chỉ áp dụng tab thuốc
-
-                        </MudText>
-
-                        <MudNumericField T="int" Placeholder="0" Min="0" Variant="Variant.Outlined"
-                                         Margin="Margin.Dense" Class="mt-2" />
-
-                    </MudPaper>
-
-
-                    <!-- Mô tả -->
-                    <MudTextField T="string" Label="Mô tả" Variant="Variant.Outlined" Lines="3" TextArea="true" />
+                    </MudSelect> *@
 
 
                 </MudStack>
@@ -229,13 +440,18 @@
                 <!-- Footer -->
                 <MudStack Row="true" Justify="Justify.FlexEnd" Spacing="1" Style="padding: 16px;">
 
-                    <MudButton Variant="Variant.Outlined" Color="Color.Default">
+                    <MudButton Variant="Variant.Outlined" 
+                                        Color="Color.Default"
+                                        OnClick="CancelForm">
 
                         Hủy
 
                     </MudButton>
 
-                    <MudButton Variant="Variant.Filled" Color="Color.Dark" StartIcon="@Icons.Material.Filled.Save">
+                    <MudButton Variant="Variant.Filled" 
+                                Color="Color.Dark" 
+                                StartIcon="@Icons.Material.Filled.Save"
+                                OnClick="SaveForm">
 
                         Lưu
 
@@ -252,50 +468,6 @@
 </MudStack>
 
 
-@code {
-
-    private List<SpecialtyModel> _specialties = new()
-    {
-        new()
-        {
-            Code = "Khoa Nội",
-            Name = "Nội tổng quát",
-            Description = "Khám và điều trị nội khoa"
-        },
-
-        new()
-        {
-            Code = "Khoa Nhi",
-            Name = "Nhi khoa",
-            Description = "Khám cho trẻ em dưới 15 tuổi"
-        },
-
-        new()
-        {
-            Code = "Khoa RHM",
-            Name = "Răng hàm mặt",
-            Description = "Nha khoa tổng quát"
-        },
-
-        new()
-        {
-            Code = "Khoa TMH",
-            Name = "Tai mũi họng",
-            Description = "Khám và điều trị Tai mũi họng"
-        }
-    };
-
-
-    public class SpecialtyModel
-    {
-        public string Code { get; set; } = string.Empty;
-
-        public string Name { get; set; } = string.Empty;
-
-        public string Description { get; set; } = string.Empty;
-    }
-
-}
 
 
 
@@ -303,129 +475,4 @@
 
 
 
-@* @page "/admin/catalog"
 
-
-<PageTitle>Quản lý danh mục - QLPK</PageTitle>
-
-<h1 class="h3 mb-1 fw-bold"><span class="badge bg-primary me-2">2</span>Quản lý danh mục</h1>
-<p class="text-muted small mb-4">Chuyên khoa / Bác sĩ &amp; chuyên khoa / Dịch vụ / Thuốc &amp; tồn kho</p>
-
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <ul class="nav nav-pills gap-2">
-        <li class="nav-item"><a class="nav-link active" href="/admin/catalog">Chuyên khoa</a></li>
-        <li class="nav-item"><a class="nav-link border" href="/admin/catalog">Bác sĩ</a></li>
-        <li class="nav-item"><a class="nav-link border" href="/admin/catalog">Dịch vụ</a></li>
-        <li class="nav-item"><a class="nav-link border" href="/admin/catalog">Thuốc</a></li>
-    </ul>
-    <button type="button" class="btn btn-dark">+ Thêm mới</button>
-</div>
-
-
-<div class="row g-3">
-    <div class="col-lg-7">
-        <div class="card h-100">
-            <div class="card-header bg-white fw-semibold text-center">Danh sách chuyên khoa</div>
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Mã</th>
-                            <th>Tên chuyên khoa</th>
-                            <th>Mô tả</th>
-                            <th class="text-end">Thao tác</th>
-                        </tr>
-                    </thead>
-
-<tbody>
-                        <tr>
-                            <td>Khoa Nội</td>
-                            <td>Nội tổng quát</td>
-                            <td>Khám và điều trị nội khoa</td>
-                            <td class="text-end">
-                                <button type="button" class="btn btn-sm btn-outline-primary me-1">Sửa</button>
-                                <button type="button" class="btn btn-sm btn-outline-danger me-1">Xóa</button>
-                            </td>
-                        </tr>
-
-                        <tr>
-                            <td>Khoa Nhi</td>
-                            <td>Nhi khoa</td>
-                            <td>Khám cho trẻ em dưới 15 tuổi</td>
-                            <td class="text-end">
-                                <button type="button" class="btn btn-sm btn-outline-primary me-1">Sửa</button>
-                                <button type="button" class="btn btn-sm btn-outline-danger me-1">Xóa</button>
-                            </td>
-                        </tr>
-
-                        <tr>
-                            <td>Khoa RHM</td>
-                            <td>Răng hàm mặt</td>
-                            <td>Nha khoa tổng quát</td>
-                            <td class="text-end">
-                                <button type="button" class="btn btn-sm btn-outline-primary me-1">Sửa</button>
-                                <button type="button" class="btn btn-sm btn-outline-danger me-1">Xóa</button>
-                            </td>
-                        </tr>
-
-                        <tr>
-                            <td>Khoa TMH</td>
-                            <td>Tai mũi họng</td>
-                            <td>Khám và điều trị Tai mũi họng</td>
-                            <td class="text-end">
-                                <button type="button" class="btn btn-sm btn-outline-primary me-1">Sửa</button>
-                                <button type="button" class="btn btn-sm btn-outline-danger me-1">Xóa</button>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-lg-5">
-        <div class="card h-100">
-            <div class="card-header bg-white fw-semibold text-center">Thông tin danh mục</div>
-            <div class="card-body">
-                <div class="mb-3">
-                    <label class="form-label" for="cat-code">Mã</label>
-                    <input type="text" class="form-control" id="cat-code" placeholder="VD: Khoa Nội" />
-                </div>
-                <div class="mb-3">
-                    <label class="form-label" for="cat-name">Tên</label>
-                    <input type="text" class="form-control" id="cat-name" placeholder="VD: Nội tổng quát" />
-                </div>
-                <div class="mb-3">
-                    <label class="form-label" for="cat-price">Giá dịch vụ (VNĐ)</label>
-                    <input type="text" class="form-control" id="cat-price" placeholder="0" />
-                </div>
-                <div class="mb-3">
-                    <label class="form-label" for="cat-code">Chuyên khoa liên quan</label>
-                    <select class="form-select" id="cat-specialty">
-                        <option selected>-- Chọn chuyên khoa --</option>
-                        <option>Nội tổng quát</option>
-                        <option>Nhi khoa</option>
-                        <option>Răng hàm mặt</option>
-                        <option>Tai mũi họng</option>
-                    </select>
-                </div>
-
-                <div class="mb-3 p-3 border border-danger-subtle rounded bg-danger-subtle">
-                    <label class="form-label" for="cat-stock">Số lượng tồn kho<span class="text-danger">(chỉ áp dụng tab
-thuốc)</span></label>
-                    <input type="text" class="form-control" id="cat-stock" placeholder="0" />
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label" for="cat-desc" >Mô tả</label>
-                    <textarea class="form-control" id="cat-desc" rows="3"></textarea>
-                </div>
-
-                <div class="card-footer bg-white text-end">
-                    <button type="button" class="btn btn-outline-secondary me-1">Hủy</button>
-                    <button type="button" class="btn btn-dark">Lưu</button>
-                </div>
-            </div>
-        </div>
-    </div>
-</div> *@

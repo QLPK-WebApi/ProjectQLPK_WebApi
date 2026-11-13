@@ -9,14 +9,14 @@ namespace App_QLPK.Application.Common;
 /// </summary>
 public class PagedResult<T>
 {
-    public IReadOnlyList<T> Items { get; init; } = Array.Empty<T>(); // nếu chưa có thì là mảng rỗng
+    public IReadOnlyList<T> Items {get;init;} = Array.Empty<T>();   //  default is empty array (mặc định là mảng rỗng)
 
     /*
         IReadOnlyList : chỉ đọc, không cho Add, Remove ,...
 
-        <T> dùng cho mọi kiểu dữ liệu : Patient , Doctor , Appointment, ...
+        <T> can be used for all data types (dùng cho mọi kiểu dữ liệu) : Patient , Doctor , Appointment, ...
 
-        init : chỉ được gán giá trị khi khởi tạo , sau đó không sửa được
+        init : only set during initialization and can't be changed afterward (chỉ được gán giá trị khi khởi tạo , sau đó không sửa được)
         
     */
 
@@ -29,10 +29,11 @@ public class PagedResult<T>
     /*
         tính tổng số trang cần có để chứa dữ liệu (nếu PageSize <= 0 thì trả về 0 , ngược lại -> chạy phần phía sau)
 
-        (int)Math.Ceiling : làm tròn lên
+        Math.Ceiling : làm tròn lên (3.2 -> 4)
+        Math.Floor  : làm tròn xuống (3.2 -> 3)
     */
     public bool HasPrevious => PageIndex > 1 ;  // điều kiện để có trang trước
-    public bool HasNext => PageIndex < TotalPages; // điều kiện để có trang tiếp theo
+    public bool HasNext => PageIndex < TotalPages; // điều kiện để có trang sau
 
     
 }

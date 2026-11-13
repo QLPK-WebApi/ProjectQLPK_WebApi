@@ -11,7 +11,7 @@ public class PrescriptionDetail
 
     public string Dosage { get; set;} = null!;  // liều dùng
     public string Frequency { get; set;} = null!; // tần suất sử dụng (viên/ngày , 25ml/lần)
-    public string? Duration { get; set;} // sử dụng trong bao lâu
+    public string? Duration { get; set;} // dùng trong bao lâu
     public string? Instructions { get; set;} // hướng dẫn sử dụng
 
     public int Quantity { get; set;}

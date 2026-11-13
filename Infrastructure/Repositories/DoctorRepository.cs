@@ -8,7 +8,9 @@ namespace App_QLPK.Infrastructure.Repositories;
 
 public class DoctorRepository : RepositoryBase<Doctor>, IDoctorRepository
 {
-    public DoctorRepository(QlpkDbContext context) : base(context) { }
+    public DoctorRepository(QlpkDbContext context) : base(context)
+    {
+    }
 
     public Task<User?> GetByUsernameAsync(string username, CancellationToken ct = default)
     {

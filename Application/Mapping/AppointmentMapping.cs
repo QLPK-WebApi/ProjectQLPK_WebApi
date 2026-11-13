@@ -6,6 +6,10 @@ namespace App_QLPK.Application.Mapping;
 
 internal static class AppointmentMapping
 {
+    /*
+        Tạo extension method ToDto() cho Appointment
+            -> nhận vào object a và trả về AppointmentDTO
+    */
     public static AppointmentDTO ToDto(this Appointment a) => new()
     {
         Id = a.Id,

@@ -14,22 +14,39 @@ public partial class QlpkDbContext : DbContext
         // DbSet<> : là đại diện cho bảng trong database
 
     public virtual DbSet<User> Users { get; set; }
+
     public virtual DbSet<Doctor> Doctors { get; set; }
+
     public virtual DbSet<DoctorSpecialty> DoctorSpecialties { get; set; }
+
     public virtual DbSet<Specialty> Specialties { get; set; }
+
     public virtual DbSet<Invoice> Invoices { get; set; }
+
     public virtual DbSet<InvoiceDetail> InvoiceDetails { get; set; }
+
     public virtual DbSet<MedicalRecord> MedicalRecords { get; set; }
+
     public virtual DbSet<Appointment> Appointments { get; set; }
+
     public virtual DbSet<Medicine> Medicines { get; set; }
+
     public virtual DbSet<Patient> Patients { get; set; }
+
     public virtual DbSet<Payment> Payments { get; set; }
+
     public virtual DbSet<Prescription> Prescriptions { get; set; }
+
     public virtual DbSet<PrescriptionDetail> PrescriptionDetails { get; set; }
+
     public virtual DbSet<Service> Services { get; set; }
+
     public virtual DbSet<ServiceOrder> ServiceOrders { get; set; }
+
     public virtual DbSet<ServiceResult> ServiceResults { get; set; }
+
     public virtual DbSet<ServiceResultDetail> ServiceResultDetails { get; set; }
+
     public virtual DbSet<Role> Roles { get; set; }
 
 

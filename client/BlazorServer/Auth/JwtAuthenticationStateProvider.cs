@@ -1,6 +1,5 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using BlazorServer.Auth;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 
@@ -14,9 +13,17 @@ public class JwtAuthenticationStateProvider : AuthenticationStateProvider
     private const string TokenKey = "qlpk_token";
     private static readonly AuthenticationState Anonymous =
         new(new ClaimsPrincipal(new ClaimsIdentity()));
+    /*
+        Khi chưa có user Login, cần có một object để nói với Blazor: "Không có ai đăng nhập"
+            --> AuthenticationStateProvider luôn phải trả về một AuthenticationState để xác định : 
+                User.Identity.IsAuthenticated là "true" hay "false"(Anonymous)
+    */
+
+
 
     private readonly ProtectedLocalStorage _storage;
     private readonly TokenProvider _tokenProvider;
+    // private readonly ILogger _logger;
 
     public JwtAuthenticationStateProvider(ProtectedLocalStorage storage, TokenProvider tokenProvider)
     {
@@ -29,15 +36,25 @@ public class JwtAuthenticationStateProvider : AuthenticationStateProvider
         try
         {
             var result = await _storage.GetAsync<string>(TokenKey); // get token stored LocalStorage ( lấy token )
-            var token = result.Success ? result.Value : null;
+            var token = result.Success ? result.Value : null;  
             if (string.IsNullOrEmpty(token) || IsExpired(token)) 
                 return Anonymous;   // if token null or IsExpired -> state /login ( null hoặc hết hạn thì trả về trạng thái chưa đăng nhập )
 
             _tokenProvider.Token = token;
             return new AuthenticationState(new ClaimsPrincipal(BuildIdentity(token)));
+
+            /*  -------- Ví dụ --------
+                    AuthenticationState (trạng thái xác thực)
+                    └── User
+                        └── ClaimsPrincipal (người dùng)
+                            └── ClaimsIdentity (danh tính)
+                                ├── Name = admin
+                                ├── IsAuthenticated = true
+                                └── Role = Admin
+            */
         }
 
-        catch { return Anonymous; }
+        catch { return Anonymous;} // nếu không lấy được thông tin đăng nhập -> chưa đăng nhập 
     }
 
     public async Task LoginAsync(string token)
@@ -59,6 +76,11 @@ public class JwtAuthenticationStateProvider : AuthenticationStateProvider
     {
         var jwt = new JwtSecurityTokenHandler().ReadJwtToken(token);
 
+        // var claims = jwt.Claims; (lấy các claim)
+
+        // var identity = new ClaimsIdentity(claims, "jwt" , JwtRegisteredClaimNames.UniqueName, ClaimTypes.Role); 
+
+        // return identity;
         return new ClaimsIdentity(jwt.Claims, "jwt", JwtRegisteredClaimNames.UniqueName, ClaimTypes.Role);
     }
 

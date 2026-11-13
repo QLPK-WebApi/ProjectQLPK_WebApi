@@ -10,8 +10,8 @@ public class RoleRepository : RepositoryBase<Role>,IRoleRepository
 {
     public RoleRepository(QlpkDbContext context) : base(context) { }
 
-    public async Task<Role?> GetByCodeAsync(string code, CancellationToken ct)
+    public Task<Role?> GetByCodeAsync(string code, CancellationToken ct)
     {
-        return await _context.Roles.FirstOrDefaultAsync(r => r.Code == code, ct);
+        return _dbSet.AsNoTracking().FirstOrDefaultAsync(r => r.Code == code, ct);
     }
 }

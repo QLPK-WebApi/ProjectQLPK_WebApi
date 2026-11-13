@@ -8,10 +8,11 @@ public class AppointmentModel
     public string PatientName { get; set; } = "";
     public int DoctorId { get; set; }
     public string DoctorName { get; set; } = "";
+    public string SpecialtyName {get;set;} = "";
     public DateTime AppointmentTime { get; set; }
     public string? Reason { get; set; }
     public string? Notes { get; set; }
-    public string Status { get; set; } = "";
+    public string? Status { get; set; }
     public DateTime? CheckInTime { get; set; }
     public DateTime? CompleteAt { get; set; }
     public string? CancelReason { get; set; }
@@ -31,7 +32,7 @@ public class CreateAppointmentModel
     public int DoctorId { get; set; }
 
     [Required]
-    public DateTime AppointmentTime { get; set; } = DateTime.Now.AddHours(1);
+    public DateTime AppointmentTime { get; set; } = DateTime.Now;
 
     [MaxLength(255)]
     public string? Reason { get; set; }
@@ -39,3 +40,12 @@ public class CreateAppointmentModel
     [MaxLength(255)]
     public string? Notes { get; set; }
 }
+
+
+public class AvailableSlotModel // Khung giờ trống
+{
+    public string Time {get;set;} = "";
+    public bool IsAvailabel {get;set;}
+    
+}
+

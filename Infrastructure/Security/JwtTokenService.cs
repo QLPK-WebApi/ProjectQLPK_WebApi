@@ -26,9 +26,13 @@ public class JwtTokenService : IJwtTokenService
         var claims = new List<Claim>
         {
             new(JwtRegisteredClaimNames.Sub, user.Id.ToString()), // gán user.Id vào token với key = "sub" -> biết user nào gọi Api
+
             new(JwtRegisteredClaimNames.UniqueName, user.Username), // gán username vào token với key = "unique_name" (account login)
+
             new(ClaimTypes.Name, user.FullName), // gán fullname vào token với key = "name" (tên hiển thị)
+
             new(ClaimTypes.Role, user.Role?.Code ?? "User"), // gán role của user vào token với key = "role" (chặn Api theo quyền)
+            
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()), // phân biệt token : mỗi lần login -> tạo 1 token khác nhau ( id của token )
         };
 

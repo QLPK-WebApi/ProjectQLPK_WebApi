@@ -1,0 +1,378 @@
+@page "/doctor/orders"
+@using BlazorServer.Models
+
+<PageTitle>Chỉ định & kết quả - QLPK</PageTitle>
+
+<!-- Tiêu đề -->
+<MudStack Row="true" AlignItems="AlignItems.Center">
+    <MudChip T="string" Color="Color.Tertiary">
+        4
+    </MudChip>
+    <MudText Typo="Typo.h4" Style="font-weight: 700;">
+        Chỉ định & kết quả
+    </MudText>
+    
+</MudStack>
+
+<MudText Typo="Typo.body2" Class="typo">
+    Chỉ định dịch vụ/XN · Nhập kết quả · Đánh dấu bất thường
+</MudText>
+
+<MudGrid Spacing="3">
+
+    <!-- ==================== -->
+    <!-- DỊCH VỤ / XÉT NGHIỆM -->
+    <!-- ==================== -->
+
+    <MudItem xs="12" lg="4">
+
+        <MudPaper Elevation="1" Class="pa-4 h-100">
+
+            <MudText Typo="Typo.subtitle1" Style="font-weight: 600;" Class="mb-3">
+                Dịch vụ / xét nghiệm
+            </MudText>
+
+            <MudDivider Class="mb-3" />
+
+            <MudStack Spacing="1">
+                @foreach (var item in Services)
+                {
+                    <MudCheckBox T="bool" @bind-Value="item.Selected" Label="@item.Name" Color="Color.Primary" />
+                }
+               
+
+                
+
+            </MudStack>
+
+            <MudSpacer />
+
+            <MudButton Variant="Variant.Filled" Color="Color.Dark" FullWidth="true"
+                       StartIcon="@Icons.Material.Filled.Send" OnClick="SendOrders" Disabled="@_sending" Class="mt-4">
+                @(_sending ? "Đang gửi..." : "Gửi chỉ định")
+                @* Gửi chỉ định *@
+            </MudButton>
+
+        </MudPaper>
+
+    </MudItem>
+
+
+    <!-- ================= -->
+    <!-- NHẬP KẾT QUẢ -->
+    <!-- ================= -->
+
+    <MudItem xs="12" lg="8">
+
+        <MudPaper Elevation="1" Class="h-100">
+
+            <MudText Class="pa-4 text-center">
+
+                <MudText Typo="Typo.subtitle1" Style="font-weight: 600;">
+                    Nhập kết quả
+                </MudText>
+
+            </MudText>
+
+            <MudDivider />
+
+            <MudTable Items="@Result" Hover="true" Dense="true" Striped="true">
+
+                <HeaderContent>
+
+                    <MudTh>
+                        Chỉ số
+                    </MudTh>
+
+                    <MudTh Style="width: 180px;">
+                        Giá trị
+                    </MudTh>
+
+                    <MudTh Style="width: 160px;">
+                        Tham chiếu
+                    </MudTh>
+
+                    <MudTh Style="width: 120px; text-align: center;">
+                        Bất thường
+                    </MudTh>
+
+                </HeaderContent>
+
+                <RowTemplate>
+
+                    <MudTd DataLabel="Chỉ số">
+
+                        <MudText Typo="Typo.body2" Style="font-weight: 500;">
+                            @context.Name
+                        </MudText>
+
+                    </MudTd>
+
+
+                    <MudTd DataLabel="Giá trị">
+
+                        <MudTextField T="string" @bind-Value="context.Value" Variant="Variant.Outlined"
+                                      Margin="Margin.Dense" FullWidth="true"
+                                      Class="@(context.IsAbnormal ? "result-abnormal" : "")" />
+
+                    </MudTd>
+
+
+                    <MudTd DataLabel="Tham chiếu">
+
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">
+                            @context.Reference
+                        </MudText>
+
+                    </MudTd>
+
+
+                    <MudTd DataLabel="Bất thường">
+
+                        <MudStack Row="true" Justify="Justify.Center">
+
+                            <MudCheckBox T="bool" @bind-Value="context.IsAbnormal" Color="Color.Error" />
+
+                        </MudStack>
+
+                    </MudTd>
+
+                </RowTemplate>
+
+                <NoRecordsContent>
+
+                    <MudText Class="pa-4" Color="Color.Secondary">
+                        Chưa có kết quả xét nghiệm.
+                    </MudText>
+
+                </NoRecordsContent>
+
+            </MudTable>
+
+
+            <MudDivider />
+
+
+            <!-- Footer -->
+
+            <MudStack Row="true" Justify="Justify.FlexEnd" Class="pa-4">
+
+                <MudButton Variant="Variant.Filled" Color="Color.Dark" StartIcon="@Icons.Material.Filled.Save" Disabled=@_saving
+                           OnClick="SaveResults">
+                    @(_saving ? "Đang lưu..." : "Lưu kết quả")
+                    
+                    @* Lưu kết quả *@
+                </MudButton>
+
+            </MudStack>
+
+        </MudPaper>
+
+    </MudItem>
+
+</MudGrid>
+
+
+@code {
+
+    private List<ServiceModel> Services = new();
+
+    private List<TestResultModel> Result = new();
+
+    private ServiceOrderModel Order = new();
+
+    private List<TestResultModel> SavedResults = new(); // Lưu tạm kết quả
+
+    private string Message = "";
+    private bool _sending;
+    private bool _saving;
+
+
+    protected override void OnInitialized()
+    {
+        // Khởi tạo dữ liệu mẫu
+        Services = new List<ServiceModel>
+        {
+            new ()
+            {
+                Id = 1,
+                Code = "DV001",
+                Name = "Công thức máu",
+                Category = "Xét nghiệm",
+                Price = 156000,
+                Selected = true
+            },
+
+            new ()
+            {
+                Id = 2,
+                Code = "DV002",
+                Name = "Đường huyết lúc đói",
+                Category = "Xét nghiệm",
+                Price = 100000,
+                Selected = true
+            },
+
+            new ()
+            {
+                Id = 3,
+                Code = "DV003",
+                Name = "X-quang ngực thẳng",
+                Category = "Chuẩn đoán hình ảnh",
+                Price = 120000,
+                Selected = false
+            },
+
+            new ()
+            {
+                Id = 4,
+                Code = "DV004",
+                Name = "Siêu âm ổ bụng",
+                Category = "Chuẩn đoán hình ảnh",
+                Price = 200000,
+                Selected = false
+            },
+
+            new ()
+            {
+                Id = 5,
+                Code = "DV005",
+                Name = "Điện tim (ECG)",
+                Category = "Thăm dò chức năng",
+                Price = 85000,
+                Selected = false
+            }
+        };
+
+
+        Result = new List<TestResultModel>
+        {
+            new ()
+            {   
+                Id = 1,
+                Name = "Hồng cầu (RBC)",
+                Value = "4.6 T/L",
+                Reference = "4.2 – 5.4 T/L",
+                IsAbnormal = false
+            },
+
+            new ()
+            {
+                Id = 2,
+                Name = "Bạch cầu (WBC)",
+                Value = "7.1 G/L",
+                Reference = "4.0 – 10.0 G/L",
+                IsAbnormal = false
+            },
+
+            new ()
+            {
+                Id = 3,
+                Name = "Đường huyết lúc đói",
+                Value = "7.8 mmol/L",
+                Reference = "3.9 – 6.4 mmol/L",
+                IsAbnormal = true
+            },
+
+            new ()
+            {
+                Id = 4,
+                Name = "Tiểu cầu (PLT)",
+                Value = "240 G/L",
+                Reference = "150 – 400 G/L",
+                IsAbnormal = false
+            }
+    };
+    }
+
+
+    private void SendOrders()
+    {
+        var selectedServices = Services.Where(s => s.Selected).ToList();
+
+        if (!selectedServices.Any())
+        {
+            Message = "Vui lòng chọn ít nhất một dịch vụ!";
+            return;
+        }
+        _sending = true;
+        Message = "";
+
+        try
+        {
+            Order = new ServiceOrderModel
+            {
+                Id = 1,
+                OrderCode = "CD001",
+                PatientId = 1,
+                PatientName = "Nguyễn Thị Lan",
+                DoctorId = 1,
+                DoctorName = "BS Nguyễn Văn Hoàng",
+                OrderDate = DateTime.Now,
+
+                Services = selectedServices.Select(s => new ServiceModel
+                {
+                    Id = s.Id,
+                    Code = s.Code,
+                    Name = s.Name,
+                    Category = s.Category,
+                    Price = s.Price,
+                    Selected = true
+                }).ToList(),
+
+                Status = "Sent"
+            };
+
+            Message = $"Đã gửi {selectedServices.Count} dịch vụ thành công!";
+
+        }
+        finally {_sending = false;}
+    }
+
+
+    private void SaveResults()
+    {
+        // Lưu kết quả xét nghiệm
+
+        if (!Result.Any())
+        {
+            Message = "Chưa có kết quả xét nghiệm!";
+            return;
+        }
+
+        foreach (var item in Result)
+        {
+            if (string.IsNullOrWhiteSpace(item.Value))
+            {
+                Message = $"Vui lòng nhập kết quả cho {item.Name}!";
+                return;
+            }
+        }
+
+        _saving =  true;
+        Message = "";
+
+        try
+        {
+            SavedResults = Result.Select (x => new TestResultModel
+            {
+                Id = x.Id,
+                Name = x.Name,
+                Value = x.Value,
+                Reference = x.Reference,
+                IsAbnormal = x.IsAbnormal
+            }).ToList();
+
+            Message = "Lưu kết quả xét nghiệm thành công!";
+        }
+        finally {_saving = false;}
+    }
+
+
+    
+
+
+
+
+
+}

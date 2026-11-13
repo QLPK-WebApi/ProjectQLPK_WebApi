@@ -1,4 +1,6 @@
 @page "/admin/invoices"
+@using BlazorServer.Models
+@using BlazorServer.Services
 
 <PageTitle>Hóa đơn & thanh toán - QLPK</PageTitle>
 
@@ -9,7 +11,7 @@
 
         <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
 
-            <MudChip T="string" Color="Color.Primary" Size="Size.Medium" >
+            <MudChip T="string" Color="Color.Primary" Size="Size.Medium">
                 3
             </MudChip>
 
@@ -20,17 +22,22 @@
         </MudStack>
 
 
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add"
+            OnClick="OpenCreate">
 
             Lập hóa đơn
 
         </MudButton>
 
     </MudStack>
-
+@if (_showCreateDialog)
+    {
+        <InvoiceCreateDialog OnSaved= "OnCreated"  
+                            OnCancel= "() => _showCreateDialog = false" />
+    }
 
     <!-- ==================== MÔ TẢ ==================== -->
-    <MudText Typo="Typo.body2" Color="Color.Secondary" Style="opacity: 0.6">
+    <MudText Typo="Typo.body2" Class="typo">
 
         Lập hóa đơn / Xác nhận thanh toán
 
@@ -45,15 +52,16 @@
 
             <MudPaper Elevation="1" Style="padding: 20px; text-align: center;">
 
-                <MudText Typo="Typo.body2" Color="Color.Secondary">
+                <MudText Typo="Typo.body2" Color="Color.Default" Style="font-weight: 700;">
 
-                    Tổng doanh thu hôm nay
+                    Tổng doanh thu hôm nay <!-- TotalRevenue -->
+                    
 
                 </MudText>
 
                 <MudText Typo="Typo.h5" Style="font-weight: 600;">
 
-                    12.450.000 đ
+                    @TodayRevenue.ToString("N0") VNĐ
 
                 </MudText>
 
@@ -67,7 +75,7 @@
 
             <MudPaper Elevation="1" Style="padding: 20px; text-align: center;">
 
-                <MudText Typo="Typo.body2" Color="Color.Secondary">
+                <MudText Typo="Typo.body2" Color="Color.Default" Style="font-weight: 700;">
 
                     Chưa thanh toán
 
@@ -75,7 +83,7 @@
 
                 <MudText Typo="Typo.h5" Style="font-weight: 600;">
 
-                    3.200.000 đ
+                    @UnpaidAmount.ToString("N0") VNĐ
 
                 </MudText>
 
@@ -87,7 +95,7 @@
 
 
     <!-- ==================== DANH SÁCH HÓA ĐƠN ==================== -->
-    <MudPaper Elevation="1">
+    <MudPaper Elevation="0">
 
         <!-- Header -->
         <MudStack AlignItems="AlignItems.Center" Justify="Justify.Center" Style="padding: 16px;">
@@ -103,107 +111,128 @@
 
         <MudDivider />
 
+        @if (!string.IsNullOrEmpty(_error))
+        {
+            <MudAlert Severity="Severity.Error">@_error</MudAlert>
+        }
 
-        <!-- Table -->
-        <MudTable T="InvoiceModel" Items="_invoices" Hover="true" Striped="true" Dense="true">
+        @if (_isLoading)
+        {
+            <MudAlert>Đang tải...</MudAlert>
+        }
+        else if (_invoices is null || _invoices.Count == 0)
+        {
+            <MudAlert Severity="Severity.Warning">Không có hóa đơn nào.</MudAlert>
+        }
+        else
+        {
+            <!-- Table -->
+            <MudTable T="InvoiceModel" Items="_invoices" Hover="true" Striped="true" Dense="true">
 
-            <HeaderContent>
+                <HeaderContent>
+                    <MudTd>Mã</MudTd>
 
-                <MudTh>Số HĐ</MudTh>
+                    <MudTh>Số HĐ</MudTh>
 
-                <MudTh>Bệnh nhân</MudTh>
+                    <MudTh>Bệnh nhân</MudTh>
 
-                <MudTh>Ngày lập</MudTh>
+                    <MudTh>Ngày lập</MudTh>
 
-                <MudTh>Tổng tiền</MudTh>
+                    <MudTh>Tổng tiền</MudTh>
 
-                <MudTh>Trạng thái</MudTh>
+                    <MudTh>Trạng thái</MudTh>
 
-                <MudTh Style="text-align: right;">
-                    Thao tác
-                </MudTh>
+                    <MudTh Style="text-align: right;">
+                        Thao tác
+                    </MudTh>
 
-            </HeaderContent>
-
-
-            <RowTemplate Context="invoice">
-
-                <!-- Số hóa đơn -->
-                <MudTd DataLabel="Số HĐ">
-                    @invoice.InvoiceNumber
-                </MudTd>
-
-
-                <!-- Bệnh nhân -->
-                <MudTd DataLabel="Bệnh nhân">
-                    @invoice.PatientName
-                </MudTd>
-
-
-                <!-- Ngày lập -->
-                <MudTd DataLabel="Ngày lập">
-                    @invoice.CreatedDate
-                </MudTd>
+                </HeaderContent>
 
 
-                <!-- Tổng tiền -->
-                <MudTd DataLabel="Tổng tiền">
-                    @invoice.TotalAmount.ToString("N0") đ
-                </MudTd>
+                <RowTemplate Context="invoice">
+                    <MudTd DataLabel="Mã">
+                        @invoice.Id
+                    </MudTd>
 
 
-                <!-- Trạng thái -->
-                <MudTd DataLabel="Trạng thái">
-
-                    @if (invoice.IsPaid)
-                    {
-                        <MudChip T="string" Color="Color.Success" Size="Size.Small">
-
-                            Đã thanh toán
-
-                        </MudChip>
-                    }
-                    else
-                    {
-                        <MudChip T="string" Color="Color.Warning" Size="Size.Small">
-
-                            Chưa thanh toán
-
-                        </MudChip>
-                    }
-
-                </MudTd>
+                    <!-- Số hóa đơn -->
+                    <MudTd DataLabel="Số HĐ">
+                        @invoice.InvoiceNumber
+                    </MudTd>
 
 
-                <!-- Thao tác -->
-                <MudTd DataLabel="Thao tác">
+                    <!-- Bệnh nhân -->
+                    <MudTd DataLabel="Bệnh nhân">
+                        @invoice.PatientName
+                    </MudTd>
 
-                    <MudStack Row="true" Justify="Justify.FlexEnd" Spacing="1">
+
+                    <!-- Ngày lập -->
+                    <MudTd DataLabel="Ngày lập">
+                        @invoice.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                    </MudTd>
+
+
+                    <!-- Tổng tiền -->
+                    <MudTd DataLabel="Tổng tiền">
+                        @invoice.TotalPrice.ToString("N0") VNĐ
+                    </MudTd>
+
+
+                    <!-- Trạng thái -->
+                    <MudTd DataLabel="Trạng thái">
 
                         @if (!invoice.IsPaid)
                         {
-                            <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Success">
+                            <MudChip T="string" Color="Color.Success" Size="Size.Small">
 
-                                Xác nhận
+                                Đã thanh toán
 
-                            </MudButton>
+                            </MudChip>
                         }
                         else
                         {
-                            <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Default">
+                            <MudChip T="string" Color="Color.Warning" Size="Size.Small">
 
-                                Xem
+                                Chưa thanh toán
 
-                            </MudButton>
+                            </MudChip>
                         }
 
-                    </MudStack>
+                    </MudTd>
 
-                </MudTd>
 
-            </RowTemplate>
+                    <!-- Thao tác -->
+                    <MudTd DataLabel="Thao tác">
 
-        </MudTable>
+                        <MudStack Row="true" Justify="Justify.FlexEnd" Spacing="1">
+
+                            @if (!invoice.IsPaid)
+                            {
+                                <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Success">
+
+                                    Xác nhận
+
+                                </MudButton>
+                            }
+                            else
+                            {
+                                <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Default">
+
+                                    Xem
+
+                                </MudButton>
+                            }
+
+                        </MudStack>
+
+                    </MudTd>
+
+                </RowTemplate>
+
+            </MudTable>
+        }
+        
 
 
         <!-- Footer -->
@@ -225,140 +254,53 @@
 
 
 @code {
-
-    private List<InvoiceModel> _invoices = new()
-    {
-        new()
+    
+    @* {
+        new InvoiceModel
         {
-            InvoiceNumber = "HD-0015",
-            PatientName = "Nguyễn Tấn Hoàng",
-            CreatedDate = "29/10/2020",
-            TotalAmount = 850000,
-            IsPaid = false
+            Id = 1,
+            InvoiceNumber = "HD0001",
+            PatientName = "Nguyễn Văn An",
+            IsPaid = true,
+            TotalPrice = 350000,
+            CreatedAt = DateTime.UtcNow
         },
-
-        new()
+        new InvoiceModel
         {
-            InvoiceNumber = "HD-0016",
-            PatientName = "Đặng Minh Tiến",
-            CreatedDate = "01/11/2020",
-            TotalAmount = 1350000,
-            IsPaid = false
+            Id = 2,
+            InvoiceNumber = "HD0002",
+            PatientName = "Nguyễn Bảo Thanh",
+            IsPaid = false,
+            TotalPrice = 859000,
+            CreatedAt = DateTime.UtcNow
         },
-
-        new()
+        new InvoiceModel
         {
-            InvoiceNumber = "HD-0017",
-            PatientName = "Nguyễn Hoàng Sơn",
-            CreatedDate = "02/11/2020",
-            TotalAmount = 550000,
-            IsPaid = true
+            Id = 3,
+            InvoiceNumber = "HD0003",
+            PatientName = "Trần Xuân Tiến",
+            IsPaid = false,
+            TotalPrice = 650500,
+            CreatedAt = DateTime.UtcNow
+        },
+        new InvoiceModel
+        {
+            Id = 4,
+            InvoiceNumber = "HD0004",
+            PatientName = "Trương Văn Hậu",
+            IsPaid = true,
+            TotalPrice = 458000,
+            CreatedAt = DateTime.UtcNow
         }
-    };
+    }; *@
 
 
-    public class InvoiceModel
-    {
-        public string InvoiceNumber { get; set; } = string.Empty;
 
-        public string PatientName { get; set; } = string.Empty;
-
-        public string CreatedDate { get; set; } = string.Empty;
-
-        public decimal TotalAmount { get; set; }
-
-        public bool IsPaid { get; set; }
-    }
-
+    
 }
 
 
 
 
 
-@* @page "/admin/invoices"
 
-<PageTitle>Hóa đơn & thanh toán - QLPK</PageTitle>
-
-<div class="d-flex justify-content-between align-items-center mb-1">
-    <h1 class="h3 mb-0 fw-bold"><span class="badge bg-primary me-2">3</span>Hóa đơn &amp; thanh toán</h1>
-    <button type="button" class="btn btn-dark">+ Lập hóa đơn</button>
-</div>
-<p class="text-muted small mb-4">Lập hóa đơn / Xác nhận thanh toán</p>
-
-<div class="row g3 mb-4 text-center">
-    <div class="col-md-6">
-        <div class="card">
-            <div class="card-body">
-                <div class="text-muted small">Tổng doanh thu hôm nay</div>
-                <div class="h4 mb-0">12.450.000 đ</div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-6">
-        <div class="card">
-            <div class="card-body">
-                <div class="text-muted small">Chưa thanh toán</div>
-                <div class="h4 mb-0">3.200.000 đ</div>
-            </div>
-        </div>
-    </div>
-
-    
-</div>
-
-<div class="card mb-4">
-    <div class="card-header bg-white fw-semibold text-center h5">Danh sách hóa đơn</div>
-    <div class="table-reponsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th>Số HĐ</th>
-                    <th>Bệnh nhân</th>
-                    <th>Ngày lập</th>
-                    <th>Tổng tiền</th>
-                    <th>Trạng thái</th>
-                    <th class="text-end">Thao tác</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                <tr>
-                    <td>HD-0015</td>
-                    <td>Nguyễn Tấn Hoàng</td>
-                    <td>29/10/2020</td>
-                    <td>850.000</td>
-                    <td><span class="badge bg-warning text-dark">Chưa thanh toán</span></td>
-                    <td class="text-end">
-                        <button type="button" class="btn btn-sm btn-outline-success">Xác nhận</button>
-                    </td>
-                </tr>
-                <tr>
-                    <td>HD-0016</td>
-                    <td>Đặng Minh Tiến</td>
-                    <td>01/11/2020</td>
-                    <td>1.350.000</td>
-                    <td><span class="badge bg-warning text-dark">Chưa thanh toán</span></td>
-                    <td class="text-end">
-                        <button type="button" class="btn btn-sm btn-outline-success">Xác nhận</button>
-                    </td>
-                </tr>
-                <tr>
-                    <td>HD-0017</td>
-                    <td>Nguyễn Hoàng Sơn</td>
-                    <td>02/11/2020</td>
-                    <td>550.000</td>
-                    <td><span class="badge bg-success">Đã thanh toán</span></td>
-                    <td class="text-end">
-                        <button type="button" class="btn btn-sm btn-outline-secondary">Xem</button>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-    <div class="card-footer bg-white text-end">
-        <button type="button" class="btn btn-outline-dark">In / Xuất</button>
-    </div>
-</div>
- *@

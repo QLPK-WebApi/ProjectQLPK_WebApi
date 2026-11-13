@@ -1,0 +1,61 @@
+@using BlazorServer.Models
+@using BlazorServer.Services
+@using MudBlazor
+
+
+
+
+<MudDialog @ref="_dialogRef" Visible="true" Options="_dialogOptions">
+
+    <TitleContent>
+        <MudText Typo="Typo.h5" Align="Align.Center">
+            Lập hóa đơn
+        </MudText>
+    </TitleContent>
+
+    <DialogContent>
+        <EditForm Model="_model" OnValidSubmit="SaveAsync">
+            <DataAnnotationsValidator />
+
+            @if (!string.IsNullOrEmpty(_error))
+            {
+                <MudAlert>@_error</MudAlert>
+            }
+
+            <MudStack Spacing="2">
+                <MudStack>
+                    <MudNumericField T="int" @bind-Value="_model.PatientId" 
+                        Label="Mã bệnh nhân"
+                        Variant="Variant.Outlined" Min="0" />
+                    <ValidationMessage For="() => _model.PatientId" />
+                </MudStack>
+
+                <MudStack>
+                    <MudNumericField T="int" @bind-Value="_model.AppointmentId" Label="Mã lịch khám" 
+                    Variant="Variant.Outlined" Min="0" />
+                    <ValidationMessage For="() => _model.AppointmentId" />
+                </MudStack>
+
+            </MudStack>
+
+            <MudStack Row="true" Justify="Justify.SpaceAround" Class="mt-3">
+
+                <MudButton Variant="Variant.Outlined" Color="Color.Dark" OnClick="CancelAsync">
+                    Hủy
+                </MudButton>
+
+                <MudButton Variant="Variant.Filled" Style="background-color: black; color:white;" ButtonType="ButtonType.Submit"
+                           Disabled=@_saving>
+                    @(_saving ? "Đang lưu..." : "Lưu")
+                </MudButton>
+            </MudStack>
+
+        </EditForm>
+    </DialogContent>
+
+</MudDialog>
+
+
+@code {
+    
+}

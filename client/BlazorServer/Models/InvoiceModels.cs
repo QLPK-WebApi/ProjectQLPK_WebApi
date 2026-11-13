@@ -1,0 +1,44 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace BlazorServer.Models;
+
+public class InvoiceModel
+{
+    public int Id { get; set; }
+    public string InvoiceNumber { get; set; } = "";
+    public string PatientName { get; set; } = "";
+    public bool IsPaid { get; set; } = false;
+
+    public decimal TotalPrice { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
+
+
+
+public class CreateInvoiceModel
+{
+    [Required]
+    [Range(1, int.MaxValue, ErrorMessage = "PatientId phải > 0")]
+    public int PatientId {get;set;}
+
+
+    [Required]
+    [Range(1, int.MaxValue, ErrorMessage = "AppointmentId phải > 0")]
+    public int AppointmentId {get;set;}
+    
+    
+}
+
+
+public class InvoiceDetailModel
+{
+    public int Id {get;set;}
+    public int InvoiceId {get;set;}
+
+    public string ServiceName {get;set;} = "";
+    public decimal Price {get;set;}
+    public int Quantity {get;set;} = 1;
+    public decimal Total => Price * Quantity;
+}
+

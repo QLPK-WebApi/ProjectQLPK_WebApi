@@ -1,5 +1,11 @@
 @page "/patient/payments"
-@implements IDisposable
+@using BlazorServer.Models
+@using BlazorServer.Services
+
+@inject NavigationManager NavigationManager
+@inject InvoiceApiClient InvoiceApi
+@inject PaymentApiClient PaymentApi
+
 
 <PageTitle>Thanh toán - QLPK</PageTitle>
 <MudStack Row="true">
@@ -13,14 +19,14 @@
 </MudStack>
 
 
-<MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4">
+<MudText Typo="Typo.body2" Class="mb-4 typo">
     Xem hóa đơn · Thanh toán online
 </MudText>
 
 <MudPaper Class="wf-phone" Elevation="4">
 
     <!-- Header -->
-    <MudPaper Class="pa-3" Elevation="0" Square="true" Style="background-color:#f8f3f3;">
+    <MudPaper Class="pa-3 text-center" Elevation="0" Square="true" Style="background-color:#e7cdcd;">
 
         <MudText Typo="Typo.subtitle1">
             App · Hóa đơn &amp; thanh toán
@@ -29,135 +35,139 @@
     </MudPaper>
 
     <!-- Body -->
-    <div class="wf-phone-body pa-4">
+    <MudStack Class="wf-phone-body pa-4">
 
         <MudText Typo="Typo.body2" Class="fw-semibold mb-2">
             Danh sách hóa đơn
         </MudText>
 
-        <!-- Danh sách hóa đơn -->
-        <MudList T="string" Dense="true" DisableGutters="true" Class="mb-3">
+        @if (_loading)
+        {
+            <MudText>Đang tải danh sách...</MudText>
+        }
+        else if (_invoices.Count == 0)
+        {
+            <MudAlert Severity="Severity.Warning">
+                Chưa có hóa đơn nào.
+            </MudAlert>
+        }
+        else
+        {
+            <!-- Danh sách hóa đơn -->
+            <MudList T="string" Dense="true" Class="mb-3">
+                
+                @foreach (var invoice in _invoices)
+                {
+                    <!-- Hóa đơn chưa thanh toán -->
+                    <MudListItem>
+                        <MudPaper Outlined="true" Class="pa-3 mb-2 w-100" Style="cursor: pointer"
+                                  @onclick="() => ViewInvoice(invoice)">
 
-            <!-- Hóa đơn chưa thanh toán -->
-            <MudListItem>
+                            <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="w-100">
 
-                <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="w-100">
+                                <MudStack>
+                                    <MudText Typo="Typo.body2" Class="fw-semibold">
+                                        @invoice.InvoiceNumber
+                                    </MudText>
 
-                    <div>
-                        <MudText Typo="Typo.body2" Class="fw-semibold">
-                            HD-0012 · 09/08/2026
-                        </MudText>
+                                    <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                        @invoice.TotalPrice.ToString("N0") VNĐ
+                                    </MudText>
+                                </MudStack>
 
-                        <MudText Typo="Typo.body2" Color="Color.Secondary">
-                            850.000 đ
-                        </MudText>
-                    </div>
+                                <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined"
+                                         Color="@(!invoice.IsPaid ? Color.Success : Color.Warning)">
 
-                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Warning">
-                        Chưa TT
-                    </MudChip>
+                                    @(invoice.IsPaid ? "Đã thanh toán" : "Chưa thanh toán")
 
-                </MudStack>
+                                </MudChip>
 
-            </MudListItem>
+                            </MudStack>
 
-            <!-- Hóa đơn đã thanh toán -->
-            <MudListItem>
-
-                <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="w-100">
-
-                    <div>
-                        <MudText Typo="Typo.body2" Class="fw-semibold">
-                            HD-0009 · 12/05/2026
-                        </MudText>
-
-                        <MudText Typo="Typo.body2" Color="Color.Secondary">
-                            420.000 đ
-                        </MudText>
-                    </div>
-
-                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Success">
-                        Đã TT
-                    </MudChip>
-
-                </MudStack>
-
-            </MudListItem>
-
-        </MudList>
+                        </MudPaper>
+                        
+                    </MudListItem>
+                }
+                
+            </MudList>
+        }
+        
 
         <!-- Chi tiết hóa đơn -->
-        <MudPaper Outlined="true" Class="pa-3 mb-3">
+        
+        @if (_selectedInvoice != null)
+        {
+            <MudPaper Outlined="true" Class="pa-3 mb-3">
 
-            <MudText Typo="Typo.subtitle2" Class="mb-2" Align="Align.Center" Style="font-weight: 600; ">
-                Chi tiết hóa đơn HD-0012
-            </MudText>
-
-            <MudDivider />
-
-            <MudGrid Spacing="1" >
-
-                <MudItem xs="8" >
-                    <MudText Typo="Typo.body2" Class="mt-1">
-                        Khám nội tổng quát
-                    </MudText>
-                </MudItem>
-                <MudItem xs="4" Class="text-end">
-                    <MudText Typo="Typo.body2">
-                        300.000 đ
-                    </MudText>
-                </MudItem>
-
-                <MudItem xs="8">
-                    <MudText Typo="Typo.body2">
-                        Công thức máu
-                    </MudText>
-                </MudItem>
-                <MudItem xs="4" Class="text-end">
-                    <MudText Typo="Typo.body2">
-                        180.000 đ
-                    </MudText>
-                </MudItem>
-
-                <MudItem xs="8">
-                    <MudText Typo="Typo.body2">
-                        Đường huyết lúc đói
-                    </MudText>
-                </MudItem>
-                <MudItem xs="4" Class="text-end">
-                    <MudText Typo="Typo.body2">
-                        120.000 đ
-                    </MudText>
-                </MudItem>
-
-                <MudItem xs="8">
-                    <MudText Typo="Typo.body2">
-                        Thuốc theo đơn
-                    </MudText>
-                </MudItem>
-                <MudItem xs="4" Class="text-end">
-                    <MudText Typo="Typo.body2">
-                        250.000 đ
-                    </MudText>
-                </MudItem>
-
-            </MudGrid>
-
-            <MudDivider Class="my-2" />
-
-            <MudStack Row="true" Justify="Justify.SpaceBetween">
-
-                <MudText Typo="Typo.body2" Class="fw-semibold">
-                    Tổng tiền
+                <MudText Typo="Typo.subtitle2" Class="mb-2" Align="Align.Center" Style="font-weight: 600; ">
+                    Chi tiết hóa đơn @_selectedInvoice?.InvoiceNumber
                 </MudText>
 
-                <MudText Typo="Typo.body2" Class="fw-semibold">
-                    850.000 đ
-                </MudText>
+                <MudDivider />
 
-            </MudStack>
+                @if (_loading)
+                {
+                    <MudText>
+                        Đang tải...
+                    </MudText>
+                }
+                else if (_invoiceDetails == null || !_invoiceDetails.Any())
+                {
+                    <MudAlert Severity="Severity.Info" Class="mt-2">
+                        Hóa đơn chưa có chi tiết.
+                    </MudAlert>
+                }
+                else
+                {
+                    <MudGrid Spacing="1">
+                        @foreach (var detail in _invoiceDetails)
+                        {
+                            <MudItem xs="8">
+                                <MudText Typo="Typo.body2" Class="mt-1">
+                                    @detail.ServiceName
+                                </MudText>
+                            </MudItem>
 
-        </MudPaper>
+                            <MudItem xs="4" Class="text-end">
+                                <MudText Typo="Typo.body2">
+                                    @detail.Price.ToString("N0") VNĐ
+                                </MudText>
+                            </MudItem>
+
+                        }
+                
+
+                    </MudGrid>
+
+                    <MudDivider Class="my-2" />
+
+                    <MudStack Row="true" Justify="Justify.SpaceBetween">
+
+                        <MudText Typo="Typo.body2" Class="fw-semibold">
+                            Tổng tiền
+                        </MudText>
+
+                        <MudText Typo="Typo.body2" Class="fw-semibold">
+                            @_selectedInvoice.TotalPrice.ToString("N0") VNĐ
+                        </MudText>
+
+                    </MudStack>
+                }
+
+                
+
+            </MudPaper>
+        }
+
+
+
+        
+        @if (!string.IsNullOrEmpty(_error))
+        {
+            <MudAlert Severity="Severity.Error" Class="mb-3">
+                @_error
+            </MudAlert>
+        }
 
         <!-- Phương thức thanh toán -->
         <MudText Typo="Typo.body2" Class="fw-semibold mb-2">
@@ -167,19 +177,22 @@
         <MudGrid Spacing="1" Class="mb-3">
 
             <MudItem xs="4">
-                <MudButton Variant="Variant.Outlined" Color="Color.Default" Class="w-100 payment-method-btn">
+                <MudButton Variant="@GetPaymentVariant(PaymentMethod.Card)" Color="Color.Default" Class="w-100 payment-method-btn"
+                OnClick="@(() => SelectPaymentMethod(PaymentMethod.Card))">
                     Thẻ
                 </MudButton>
             </MudItem>
 
             <MudItem xs="4">
-                <MudButton Variant="Variant.Outlined" Color="Color.Default" Class="w-100 payment-method-btn">
+                <MudButton Variant="@GetPaymentVariant(PaymentMethod.Wallet)" Color="Color.Default" Class="w-100 payment-method-btn"
+                OnClick="@(() => SelectPaymentMethod(PaymentMethod.Wallet))">
                     Ví
                 </MudButton>
             </MudItem>
 
             <MudItem xs="4">
-                <MudButton Variant="Variant.Outlined" Color="Color.Default" Class="w-100 payment-method-btn">
+                <MudButton Variant="@GetPaymentVariant(PaymentMethod.QR)" Color="Color.Default" Class="w-100 payment-method-btn"
+                OnClick="@(() => SelectPaymentMethod(PaymentMethod.QR))">
                     QR
                 </MudButton>
             </MudItem>
@@ -187,7 +200,13 @@
         </MudGrid>
 
         <!-- Thanh toán -->
-        <MudButton Variant="Variant.Filled" Color="Color.Dark" Size="Size.Large" Class="w-100">
+        <MudButton Variant="Variant.Filled" 
+                Color="Color.Dark"
+                Size="Size.Large" 
+                Class="w-100"
+                Disabled="_isPaying || _selectedInvoice == null"
+                OnClick="PayOnline">
+                
             Thanh toán online
         </MudButton>
 
@@ -195,21 +214,11 @@
             Thao tác nhập thông tin thẻ / thanh toán do người dùng tự thực hiện trên cổng thanh toán.
         </MudText>
 
-    </div>
+    </MudStack>
 
 </MudPaper>
 
-@code {
-    protected override void OnInitialized()
-    {
-        // Khởi tạo dữ liệu màn hình (chưa hiện thực).
-    }
 
-    public void Dispose()
-    {
-        // Giải phóng tài nguyên của màn hình (chưa hiện thực).
-    }
-}
 
 
 

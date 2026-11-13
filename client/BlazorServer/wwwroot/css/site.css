@@ -91,30 +91,6 @@ h1:focus {
 
 
 
-/*--- Biểu đồ cột cho màn hình báo cáo ---
-.wf-chart {
-    display: flex;
-    align-items: flex-end;
-    gap: 0.75rem;
-    height: 180px;
-}
-
-.wf-chart-bar {
-    flex: 1;
-    background: #dfe3ea;
-    border-radius: 4px 4px 0 0;
-    position: relative;
-}
-
-.wf-chart-bar span {
-    position: absolute;
-    bottom: -1.4rem;
-    left: 0;
-    right: 0;
-    text-align: center;
-    font-size: 0.75rem;
-    color: #6c757d;
-} */
 
 
 
@@ -125,3 +101,28 @@ background-color: #252121;
 border-color: #333;
 color: #f1ecec;
 }
+
+.typo {
+    color: #e72344 ;
+    opacity: 0.6;
+}
+
+
+/*--- Biểu đồ cột cho màn hình báo cáo ---*/
+.report-bar {
+        width: 40px;
+        min-height: 30px;
+        background-color: var(--mud-palette-info);
+        border-radius: 4px 4px 0 0;
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        opacity: 0.7;
+    }
+
+    .report-bar span {
+        position: absolute;
+        bottom: -25px;
+        font-size: 13px;
+    }
