@@ -1,0 +1,235 @@
+@using BlazorServer.Models
+@using BlazorServer.Services
+<MudDialog @ref="_dialogRef" Visible="true" Options="_dialogOptions">
+
+    <TitleContent>
+
+        <MudText Typo="Typo.h4" Align="Align.Center">
+            @GetCatalogName()
+        </MudText>
+
+    </TitleContent>
+
+
+
+    <DialogContent>
+
+        @if(!string.IsNullOrWhiteSpace(_error))
+        {
+            <MudAlert Severity="Severity.Error">@_error</MudAlert>
+        }
+        
+        <MudForm @ref="_form" >
+
+            @if (Type == CatalogType.Specialty || Type == CatalogType.Service || Type == CatalogType.Medicine)
+            {
+                <MudTextField T="string" Label="Tên" @bind-Value="_model.Name" Required="true"
+                              RequiredError="Vui lòng nhập tên" Variant="Variant.Outlined" Margin="Margin.Dense" />
+
+                <MudTextField T="string" Label="Mô tả" @bind-Value="_model.Description" Variant="Variant.Outlined" Lines="2"
+                              Margin="Margin.Dense" />
+            }
+            
+            @if ( Type == CatalogType.Doctor)
+            {
+                <MudAlert Severity="Severity.Warning"
+                        Variant="Variant.Outlined">
+                    Vui lòng không tạo tài khoản bác sĩ ở đây!
+                </MudAlert>
+            }
+
+            @if (Type == CatalogType.Service)
+            {
+                <MudNumericField T="decimal" Label="Giá dịch vụ" @bind-Value="_model.Price" Min="0" />
+
+            }
+
+            @if (Type == CatalogType.Medicine)
+            {
+                <MudNumericField T="decimal"
+                                Label="Giá"
+                                @bind-Value="_model.Price"/>
+                
+                <MudNumericField T="int" 
+                                Label="Số lượng"
+                                @bind-Value="_model.Quantity"/>
+
+                <MudNumericField T="int" 
+                                Label="Tồn kho"
+                                @bind-Value="_model.Stock"/>
+
+                <MudTextField T="string" 
+                            Label="Loại"
+                            @bind-Value="_model.Unit" />
+
+            }
+
+            
+        </MudForm>
+    </DialogContent>
+
+
+    <DialogActions>
+
+        <MudButton Variant="Variant.Outlined" Color="Color.Default" OnClick="CancelAsync">
+            Hủy
+        </MudButton>
+
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="@_saving">
+            @(_saving ? "Đang lưu..." : "Lưu")
+
+        </MudButton>
+
+    </DialogActions>
+
+</MudDialog>
+
+
+
+
+@code {
+
+    [Inject] private SpecialtyApiClient SpecialtyApi { get; set; } = default!;
+    [Inject] private DoctorApiClient DoctorApi { get; set; } = default!;
+    [Inject] private ServiceApiClient ServiceApi { get; set; } = default!;
+    [Inject] private MedicineApiClient MedicineApi { get; set; } = default!;
+
+
+    @* private string _specialtiesInput = ""; *@
+    private bool _saving;
+    private string? _error;
+
+    [Parameter]
+    public CatalogType Type { get; set; }
+    private MudForm _form = default!;
+    private CatalogModel _model = new();
+    private MudDialog _dialogRef = default!;
+
+
+
+    [Parameter] public EventCallback OnSaved { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private DialogOptions _dialogOptions = new DialogOptions()
+    {
+        BackdropClick = false,
+        CloseOnEscapeKey = false,
+        MaxWidth = MaxWidth.Small,
+        FullWidth = true
+    };
+
+    @* private string GenerateCode()
+    {
+        string prefix = Type switch
+        {
+            CatalogType.Specialty => "CK",
+            CatalogType.Service => "DV",
+            CatalogType.Medicine => "TH",
+            _ => "BS"
+        };
+
+
+        return $"{prefix}_{Guid.NewGuid().ToString("N")[..8].ToUpper()}"; *@
+
+        /*
+        Tạo Guid ngẫu nhiên
+            ToString("N"): chuyển thành chuỗi 32 ký tự , không dấu -
+        [..8] : Lấy 8 ký tự đầu tiên
+            ToUpper : chuyển thành chữ in hoa
+            Ghép {prefix} với 8 ký tự vừa tạo.
+        */
+    
+
+
+    private string GetCatalogName()
+    {
+        return Type switch
+        {
+            CatalogType.Specialty => "Thêm chuyên khoa",
+            CatalogType.Service => "Thêm dịch vụ",
+            CatalogType.Medicine => "Thêm thuốc",
+            _ => "Thêm danh mục"
+
+        };
+    }
+
+    private async Task CreateCatalog()
+    {
+        switch (Type)
+        {
+            case CatalogType.Specialty:
+                await SpecialtyApi.CreateAsync(new CreateSpecialtyModel
+                {
+                    Code = _model.Code,
+                    Name = _model.Name,
+                    Description = _model.Description,
+                    IsActive = _model.IsActive
+
+                });
+                break;
+
+            @* case CatalogType.Doctor:
+                await DoctorApi.CreateAsync(new CreateDoctorModel
+                {
+                    FullName = _model.Name,
+                    Email = _model.Email,
+                    Phone = _model.Phone,
+                    SpecialtyNames = _specialtiesInput
+                                    .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                                    .Select(spec => spec.Trim())
+                                    .ToList()
+                });
+                break; *@
+
+            case CatalogType.Service:
+                await ServiceApi.CreateAsync(new CreateServiceModel
+                {
+                    ServiceName = _model.Name,
+                    Description = _model.Description,
+                    Price = _model.Price
+                });
+                break;
+
+            case CatalogType.Medicine:
+                await MedicineApi.CreateAsync(new CreateMedicinceModel
+                {
+                    MedicineName = _model.Name,
+                    Description = _model.Description,
+                    Price = _model.Price
+                    
+                });
+                break;
+        }
+    }
+    private async Task SaveAsync()
+    {
+        if (_saving)
+            return;
+
+        _saving = true;
+        _error = null;
+        try
+        {
+            await _form.ValidateAsync();
+
+            if (!_form.IsValid)
+                return;
+        
+            await CreateCatalog();
+            await _dialogRef.CloseAsync();
+            await OnSaved.InvokeAsync();
+        }
+        catch (ApiException ex) {_error = ex.Message;}
+
+        catch {_error = "Không kết nối được tới API";}
+
+        finally {_saving = false;}
+    }
+
+
+    private async Task CancelAsync()
+    {
+        await _dialogRef.CloseAsync();
+        await OnCancel.InvokeAsync();
+    }
+}

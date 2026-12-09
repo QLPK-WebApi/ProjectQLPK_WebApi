@@ -32,98 +32,202 @@
 
 </MudTabs>
 
-<MudGrid Spacing="5">
+<MudGrid Spacing="3" Style="text-align: center">
 
     <!-- ========================= -->
     <!-- HÀNG ĐỢI HÔM NAY -->
     <!-- ========================= -->
     <MudItem xs="12" lg="6">
 
-        <MudPaper Elevation="2" Class="h-100">
+        <MudPaper Elevation="2" Class="pa-2" >
+            <MudStack Row="true"
+                    AlignItems="AlignItems.Center"
+                    Justify="Justify.SpaceBetween"
+                    Class="pa-2">
+                
+                <MudText Typo="Typo.body1" Class="pa-2" Style="font-weight: 700;">
+                    Hàng đợi hôm nay
+                </MudText>
 
-            <MudText Typo="Typo.body1" Class="pa-2 text-center" Style="font-weight: 700">
-                Hàng đợi hôm nay — @DateTime.Today.ToString("dd/MM/yyyy")
-            </MudText>
+                <MudChip T="string" Color="Color.Primary" Variant="Variant.Outlined">
+                    @TodayAppointments.Count() lịch hẹn
+                </MudChip>
 
+            </MudStack>
+            
             <MudDivider />
 
-            <MudList T="AppointmentModel" Dense="true">
-                @foreach (var item in Appointments.OrderBy(a => a.AppointmentTime))
-                {
-                    <MudListItem>
+            <MudText>
+                @DateTime.Today.ToString("dddd, dd/MM/yyyy")
+            </MudText>
 
-                        <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap"
-                                  Spacing="2" Style="width: 100%">
-                            
-                            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1" Wrap="Wrap.Wrap">
-                                @if (item.Status == Completed)
-                                {
-                                    <MudChip T="string" Size="Size.Small" Color="Color.Default" Variant="Variant.Outlined">
-                                        @item.AppointmentTime.ToString("HH:mm")
+
+            <!-- THÔNG BÁO -->
+
+            @if(!string.IsNullOrEmpty(_error))
+            {
+                <MudAlert Severity="Severity.Error"
+                            Variant="Variant.Outlined"
+                            Class="ma-2">
+                    @_error
+                </MudAlert>
+            }
+
+
+            @if (!string.IsNullOrEmpty(_message))
+            {
+                <MudAlert Severity="Severity.Info"
+                            Variant="Variant.Outlined"
+                            Class="ma-2">
+                    @_message
+                </MudAlert>
+            }
+
+            <!-- LOADING -->
+            @if(_loading)
+            {
+                <MudProgressLinear Indeterminate="true"
+                                    Color="Color.Primary"/>
+            }
+            else if (TodayAppointments.Any())
+            {
+                <MudList T="AppointmentModel" Dense="true">
+                    
+                    @foreach (var item in TodayAppointments)
+                    {
+                        
+                        <MudListItem>
+
+                            <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap"
+                                    Spacing="2" 
+                                    Style="width: 100%">
+
+                                    
+                            <!-- THÔNG TIN LỊCH HẸN -->
+                                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1" Wrap="Wrap.Wrap">
+                                   
+                                    <MudChip  Size="Size.Small" Color="@GetAppointmentStatus(item.Status)" Variant="Variant.Outlined">
+                                            @item.AppointmentTime.ToString("HH:mm")
                                     </MudChip>
-                                }
-                                else
-                                {
-                                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">
-                                        @item.AppointmentTime.ToString("HH:mm")
-                                    </MudChip>
-                                }
+                                    
+                                    <MudStack Spacing="0">
+                                        <MudText Typo="Typo.body2"
+                                                Style="font-weight: 600;">
+                                            @item.PatientName
+                                        </MudText>
 
-                                <MudText Typo="Typo.body2">
-                                    @item.PatientName
-                                </MudText>
+                                        <MudText Typo="Typo.caption" Color="Color.Secondary" Class="ms-2">
+                                            @(string.IsNullOrWhiteSpace(item.Reason)
+                                                    ? "Chưa có lý do khám"
+                                                    : item.Reason)
+                                        </MudText>
 
-                                <MudText Typo="Typo.caption" Color="Color.Error" Class="ms-2">
-                                    @item.Reason
-                                </MudText>
-                            </MudStack>
+                                    </MudStack>
+                                    
+                                </MudStack>
 
                         
-                            <!-- NÚT THAO TÁC -->
-                            <MudStack Row="true" Spacing="1">
-                                @if (item.Status == Waiting)
-                                {
-                                    <MudButton Color="Color.Primary" Variant="Variant.Filled" Size="Size.Small"
-                                               OnClick="@(() => AcceptAppointment(item.Id))">
-                                        Tiếp nhận
-                                    </MudButton>
+                                <!-- NÚT THAO TÁC -->
+                                <MudStack Row="true" Spacing="1">
+                                    @if (item.Status == AppointmentStatus.Waiting)
+                                    {
+                                        <MudButton Color="Color.Primary" 
+                                                Variant="Variant.Filled" 
+                                                Size="Size.Small"
+                                                Disabled="@_processing"
+                                                OnClick="@(() => AcceptAppointment(item.Id))">
+                                            Tiếp nhận
+                                        </MudButton>
 
-                                    <MudButton Color="Color.Error" Variant="Variant.Outlined" Size="Size.Small"
-                                               OnClick="@(() => CancelAppointment(item.Id))">
-                                        Hủy
-                                    </MudButton>
-                                }
-                                else if (item.Status == Confirmed)
-                                {
-                                    <MudChip Color="Color.Inherit">
-                                        Chờ
-                                    </MudChip>
-                                }
-                                else if (item.Status == InProgress)
-                                {
-                                    <MudButton Color="Color.Info" Variant="Variant.Filled" Size="Size.Small"
-                                               OnClick="@(() => CompleteAppointment(item.Id))">
-                                        Hoàn tất
+                                        <MudButton Color="Color.Error" 
+                                        Variant="Variant.Outlined" 
+                                        Size="Size.Small"
+                                        Disabled="@_processing"
+                                        OnClick="@(() => CancelAppointment(item.Id))">
+                                            Hủy
+                                        </MudButton>
+                                    }
+                                    else if (item.Status == AppointmentStatus.Confirmed)
+                                    {
+                                        <MudChip Color="Color.Info">
+                                            Đã xác nhận
+                                        </MudChip>
+                                    }
+                                    else if (item.Status == AppointmentStatus.InProgress)
+                                    {
+                                        <MudChip T="string"
+                                                Color="Color.Warning"
+                                                Size="Size.Small">
+                                            Đang khám
+                                        </MudChip>
 
-                                    </MudButton>
-                                }
-                                else if (item.Status == Completed)
-                                {
-                                    <MudChip Color="Color.Success">
-                                        Xong
-                                    </MudChip>
-                                }
-                                
+                                        <MudButton Color="Color.Success" 
+                                                Variant="Variant.Filled" 
+                                                Size="Size.Small"
+                                                Disabled="@_processing"
+                                                OnClick="@(() => CompleteAppointment(item.Id))">
+                                            Hoàn tất
 
+                                        </MudButton>
+                                    }
+                                    else if (item.Status == AppointmentStatus.Completed)
+                                    {
+                                        <MudChip T="string" 
+                                                Color="Color.Success"
+                                                Size="Size.Small">
+                                            Xong
+                                        </MudChip>
+                                    }
+                                    else if (item.Status == AppointmentStatus.Cancelled)
+                                    {
+                                        <MudChip T="string"
+                                                Color="Color.Error"
+                                                Size="Size.Small">
+                                            Đã hủy
+                                        </MudChip>
+                                    }
+                                    else
+                                    {
+                                        <MudChip T="string"
+                                                Color="Color.Default"
+                                                Size="Size.Small">
+                                            @item.Status
+                                        </MudChip>
+                                    }
+
+
+                                </MudStack>
 
                             </MudStack>
 
-                        </MudStack>
-
-                    </MudListItem>
-                }
+                        </MudListItem>
+                    }
+                    
                 
-            </MudList>
+                
+                </MudList>
+            }
+            else
+            {
+                <MudStack AlignItems="AlignItems.Center"
+                        Justify="Justify.Center"
+                        Class="pa-8"
+                        Spacing="2">
+
+                    <MudIcon Icon="@Icons.Material.Outlined.EventBusy"
+                            Size="Size.Large"
+                            Color="Color.Secondary" />
+                    
+                    <MudText Typo="Typo.body1" Style="font-weight: 600;">
+                        Hôm nay chưa có lịch hẹn
+                    </MudText>
+
+                    <MudText>
+                        Danh sách lịch hẹn 
+                    </MudText>
+
+                </MudStack>
+            }
 
         </MudPaper>
 
@@ -137,14 +241,13 @@
 
         <MudPaper Elevation="4" Class="h-100">
 
-            <MudText Typo="Typo.subtitle1" Class="pa-2 text-center " Style="font-weight: 700;">
+            <MudText Typo="Typo.subtitle1" Class="pa-2" Style="font-weight: 700;">
                 Lịch làm việc trong tuần
             </MudText>
 
             <MudDivider />
 
-            <MudTable Items="@ScheduleItems" Dense="true" Hover="true" Bordered="true" Striped="true" Elevation="0"
-                      Class="ma-4">
+            <MudTable Items="@ScheduleItems" Dense="true" Hover="true" Bordered="true" Striped="true" Elevation="0" Class="ma-4">
 
                 <HeaderContent>
 
@@ -223,5 +326,75 @@
 
 </MudGrid>
 
+
+<!--  
+public partial class Schedule
+{
+
+    // Xử lý thao tác chung
+    private async Task ExecuteActionAsync(
+        Func<Task> action,
+        string successMessage)
+    {
+        if (_processing)
+            return;
+
+        try
+        {
+            _processing = true;
+            _error = null;
+            _message = "";
+
+            await action();
+
+            _message = successMessage;
+
+            // Tải lại dữ liệu sau khi cập nhật trạng thái
+            await LoadAppointments();
+        }
+        catch (ApiException ex)
+        {
+            _error = ex.Message;
+        }
+        catch
+        {
+            _error = "Không thể kết nối hoặc xử lý yêu cầu.";
+        }
+        finally
+        {
+            _processing = false;
+        }
+    }
+
+    // Tiếp nhận lịch hẹn
+    private Task AcceptAppointment(int id)
+    {
+        return ExecuteActionAsync(
+            async () => await AppointmentApi.AcceptAsync(id),
+            "Tiếp nhận lịch hẹn thành công."
+        );
+    }
+
+    // Hoàn tất lịch hẹn
+    private Task CompleteAppointment(int id)
+    {
+        return ExecuteActionAsync(
+            async () => await AppointmentApi.CompleteAsync(id),
+            "Hoàn tất lịch hẹn thành công."
+        );
+    }
+
+    // Hủy lịch hẹn
+    private Task CancelAppointment(int id)
+    {
+        return ExecuteActionAsync(
+            async () => await AppointmentApi.CancelAsync(id),
+            "Hủy lịch hẹn thành công."
+        );
+    }
+
+    
+}
+   -->
 
 

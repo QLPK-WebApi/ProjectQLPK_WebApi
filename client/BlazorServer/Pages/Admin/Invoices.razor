@@ -116,7 +116,7 @@
             <MudAlert Severity="Severity.Error">@_error</MudAlert>
         }
 
-        @if (_isLoading)
+        @* @if (_isLoading)
         {
             <MudAlert>Đang tải...</MudAlert>
         }
@@ -125,7 +125,7 @@
             <MudAlert Severity="Severity.Warning">Không có hóa đơn nào.</MudAlert>
         }
         else
-        {
+        { *@
             <!-- Table -->
             <MudTable T="InvoiceModel" Items="_invoices" Hover="true" Striped="true" Dense="true">
 
@@ -182,7 +182,7 @@
                     <!-- Trạng thái -->
                     <MudTd DataLabel="Trạng thái">
 
-                        @if (!invoice.IsPaid)
+                        @if (invoice.Status == InvoiceStatus.Paid)
                         {
                             <MudChip T="string" Color="Color.Success" Size="Size.Small">
 
@@ -207,17 +207,21 @@
 
                         <MudStack Row="true" Justify="Justify.FlexEnd" Spacing="1">
 
-                            @if (!invoice.IsPaid)
+                            @if (invoice.Status == InvoiceStatus.Unpaid)
                             {
-                                <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Success">
+                                <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Success"
+                                Disabled=@_isLoading
+                                OnClick="@(() => ConfirmPayment(invoice.Id))">
 
-                                    Xác nhận
+                                    Xác nhận thanh toán
 
                                 </MudButton>
                             }
                             else
                             {
-                                <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Default">
+                                <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Default"
+                                Disabled=@_isLoading
+                                OnClick="@(() => ViewInvoice(invoice.Id))">
 
                                     Xem
 
@@ -231,7 +235,7 @@
                 </RowTemplate>
 
             </MudTable>
-        }
+        @* } *@
         
 
 
@@ -253,51 +257,7 @@
 </MudStack>
 
 
-@code {
-    
-    @* {
-        new InvoiceModel
-        {
-            Id = 1,
-            InvoiceNumber = "HD0001",
-            PatientName = "Nguyễn Văn An",
-            IsPaid = true,
-            TotalPrice = 350000,
-            CreatedAt = DateTime.UtcNow
-        },
-        new InvoiceModel
-        {
-            Id = 2,
-            InvoiceNumber = "HD0002",
-            PatientName = "Nguyễn Bảo Thanh",
-            IsPaid = false,
-            TotalPrice = 859000,
-            CreatedAt = DateTime.UtcNow
-        },
-        new InvoiceModel
-        {
-            Id = 3,
-            InvoiceNumber = "HD0003",
-            PatientName = "Trần Xuân Tiến",
-            IsPaid = false,
-            TotalPrice = 650500,
-            CreatedAt = DateTime.UtcNow
-        },
-        new InvoiceModel
-        {
-            Id = 4,
-            InvoiceNumber = "HD0004",
-            PatientName = "Trương Văn Hậu",
-            IsPaid = true,
-            TotalPrice = 458000,
-            CreatedAt = DateTime.UtcNow
-        }
-    }; *@
 
-
-
-    
-}
 
 
 

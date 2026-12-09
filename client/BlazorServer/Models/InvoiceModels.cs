@@ -7,10 +7,17 @@ public class InvoiceModel
     public int Id { get; set; }
     public string InvoiceNumber { get; set; } = "";
     public string PatientName { get; set; } = "";
-    public bool IsPaid { get; set; } = false;
+    public InvoiceStatus Status {get;set;} = InvoiceStatus.Unpaid;
 
     public decimal TotalPrice { get; set; }
     public DateTime CreatedAt { get; set; }
+}
+
+public enum InvoiceStatus
+{
+    Unpaid,
+    Paid,
+    Cancelled,
 }
 
 

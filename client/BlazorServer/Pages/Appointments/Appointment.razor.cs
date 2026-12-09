@@ -37,28 +37,34 @@ public partial class Appointment
     }
 
 
-    private static Color StatusColor(string s)
+    private static Color StatusColor(AppointmentStatus s)
         => s switch
         {
-            "Scheduled" => Color.Secondary,
-            "CheckedIn" => Color.Info,
-            "Completed" => Color.Success,
-            "Cancelled" => Color.Error,
+            AppointmentStatus.Waiting => Color.Inherit,
+            AppointmentStatus.Confirmed => Color.Secondary,
+            AppointmentStatus.InProgress => Color.Warning,
+            AppointmentStatus.Completed => Color.Success,
+            AppointmentStatus.Cancelled => Color.Error,
             _ => Color.Default
+            
         };
-
-    private const string CheckedIn = "CheckedIn";
-    private const string Completed = "Completed";
-    private async Task ChangeStatus(AppointmentModel a, string status)
+    
+    private async Task ChangeStatus(AppointmentModel a, AppointmentStatus status)
     {
-        try { await Api.ChangeStatusAsync(a.Id, status, null); }
+        try 
+        { 
+            await Api.ChangeStatusAsync(a.Id, status.ToString(), null); 
+            a.Status = status; 
+            StateHasChanged(); 
+        }
         catch (ApiException ex) { _error = ex.Message; }
     }
     private async Task CancelAsync(AppointmentModel a)
     {
         try
         {
-            await Api.ChangeStatusAsync(a.Id, "Cancelled", "Hủy bởi người dùng");
+            await Api.ChangeStatusAsync(a.Id, AppointmentStatus.Cancelled.ToString(), "Hủy bởi người dùng");
+            StateHasChanged();
         }
         catch (ApiException ex) { _error = ex.Message; }
     }

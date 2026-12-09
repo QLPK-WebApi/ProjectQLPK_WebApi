@@ -64,3 +64,50 @@
         + tạo class JwtAuthenticationStateProvider : AuthenticationStateProvider (quản lý trạng thái login dựa trên Jwt lưu ở LocalStorage)
 
     ------##### BƯỚC 2 #####------    
+
+
+
+
+
+
+
+//#//----------- Cách tính thời gian ---------//#//
+            ( Tuần / Tháng / Quý / Năm )
+
+    Quy ước trong C# :  Chủ Nhật            0
+                        Thư Hai             1
+                        Thư Ba              2
+                        Thư Tư              3
+                        Thư Năm             4
+                        Thư Sáu             5
+                        Thư Bảy             6
+    
+    # Tính theo TUẦN (tính xem hôm nay cách thứ Hai trong tuần bao nhiêu ngày?):
+
+            int daysFromMonday = ((int)today.DayOfWeek + 6) % 7 
+            
+            # sau đó lùi lại số ngày vừa tính:
+
+            StartDate = today.AddDays(-daysFromMonday); 
+    
+    
+
+    # Tính theo THÁNG:
+
+            StartDate = new DateTime(today.Year, today.Month, 1)
+
+
+
+
+    # Tính theo QUÝ: (tính ra tháng đầu tiên của quý) (1 năm có 4 quý)
+
+            int FirstMonthOfQuarter = ((today.Month - 1) / 3) * 3 + 1
+
+           return new DateTime(today.Year, FirstMonthOfQuarter, 1)
+
+
+
+
+    # Tính theo NĂM:
+
+            return new DateTime(today.Year, 1, 1)

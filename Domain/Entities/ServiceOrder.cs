@@ -3,9 +3,8 @@ using App_QLPK.Domain.Enums;
 namespace App_QLPK.Domain.Entities;
 
 
-public class ServiceOrder
+public class ServiceOrder : BaseEntity
 {
-    public int Id { get; set;}
     public int MedicalRecordId { get; set;}
     public int ServiceId { get; set;}
     public int OrderByDoctorId { get; set;}
@@ -14,8 +13,6 @@ public class ServiceOrder
 
     public decimal UnitPrice { get; set;}
     public string? Notes { get; set;}
-    public DateTime CreatedAt { get; set;}
-    public DateTime? UpdatedAt { get; set;}
 
     public MedicalRecord MedicalRecord { get; set;} = null!;
     public Doctor OrderByDoctor { get; set;} = null!;

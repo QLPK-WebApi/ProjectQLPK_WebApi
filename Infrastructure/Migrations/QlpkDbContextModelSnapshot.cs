@@ -76,7 +76,7 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex(new[] { "PatientId" }, "Index_Appointments_PatientId");
 
-                    b.ToTable("Appointments", (string)null);
+                    b.ToTable("Appointments");
                 });
 
             modelBuilder.Entity("App_QLPK.Domain.Entities.Doctor", b =>
@@ -122,7 +122,7 @@ namespace Infrastructure.Migrations
                     b.HasIndex(new[] { "UserId" }, "UQ_Doctors_1788CC4D23969187")
                         .IsUnique();
 
-                    b.ToTable("Doctors", (string)null);
+                    b.ToTable("Doctors");
                 });
 
             modelBuilder.Entity("App_QLPK.Domain.Entities.DoctorSpecialty", b =>
@@ -146,7 +146,7 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("SpecialtyId");
 
-                    b.ToTable("DoctorSpecialties", (string)null);
+                    b.ToTable("DoctorSpecialties");
                 });
 
             modelBuilder.Entity("App_QLPK.Domain.Entities.Invoice", b =>
@@ -191,7 +191,7 @@ namespace Infrastructure.Migrations
                     b.HasIndex(new[] { "InvoiceNumber" }, "UQ_Invoices_D776E98106A36154")
                         .IsUnique();
 
-                    b.ToTable("Invoices", (string)null);
+                    b.ToTable("Invoices");
                 });
 
             modelBuilder.Entity("App_QLPK.Domain.Entities.InvoiceDetail", b =>
@@ -223,7 +223,7 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("InvoiceId");
 
-                    b.ToTable("InvoiceDetails", (string)null);
+                    b.ToTable("InvoiceDetails");
                 });
 
             modelBuilder.Entity("App_QLPK.Domain.Entities.MedicalRecord", b =>
@@ -265,7 +265,7 @@ namespace Infrastructure.Migrations
                     b.HasIndex(new[] { "AppointmentId" }, "UQ_MedicalR_8ECDFCC33FA7AEBF")
                         .IsUnique();
 
-                    b.ToTable("MedicalRecords", (string)null);
+                    b.ToTable("MedicalRecords");
                 });
 
             modelBuilder.Entity("App_QLPK.Domain.Entities.Medicine", b =>
@@ -321,7 +321,7 @@ namespace Infrastructure.Migrations
                     b.HasIndex(new[] { "Code" }, "UQ_Medicine_A25C5AA74131C8A8")
                         .IsUnique();
 
-                    b.ToTable("Medicines", (string)null);
+                    b.ToTable("Medicines");
                 });
 
             modelBuilder.Entity("App_QLPK.Domain.Entities.Patient", b =>
@@ -374,7 +374,7 @@ namespace Infrastructure.Migrations
                     b.HasIndex(new[] { "UserId" }, "UQ_Patients_1788CC4D257182D3")
                         .IsUnique();
 
-                    b.ToTable("Patients", (string)null);
+                    b.ToTable("Patients");
                 });
 
             modelBuilder.Entity("App_QLPK.Domain.Entities.Payment", b =>
@@ -413,7 +413,7 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("InvoiceId");
 
-                    b.ToTable("Payments", (string)null);
+                    b.ToTable("Payments");
                 });
 
             modelBuilder.Entity("App_QLPK.Domain.Entities.Prescription", b =>
@@ -449,7 +449,7 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("MedicalRecordId");
 
-                    b.ToTable("Prescriptions", (string)null);
+                    b.ToTable("Prescriptions");
                 });
 
             modelBuilder.Entity("App_QLPK.Domain.Entities.PrescriptionDetail", b =>
@@ -459,6 +459,9 @@ namespace Infrastructure.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Dosage")
                         .IsRequired()
@@ -497,7 +500,7 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("PrescriptionId");
 
-                    b.ToTable("PrescriptionDetails", (string)null);
+                    b.ToTable("PrescriptionDetails");
                 });
 
             modelBuilder.Entity("App_QLPK.Domain.Entities.Role", b =>
@@ -534,7 +537,7 @@ namespace Infrastructure.Migrations
                     b.HasIndex(new[] { "Code" }, "UQ_Roles_A25C5AA705467315")
                         .IsUnique();
 
-                    b.ToTable("Roles", (string)null);
+                    b.ToTable("Roles");
                 });
 
             modelBuilder.Entity("App_QLPK.Domain.Entities.Service", b =>
@@ -574,7 +577,7 @@ namespace Infrastructure.Migrations
                     b.HasIndex(new[] { "Code" }, "UQ_Services_A25C5AA750045F12")
                         .IsUnique();
 
-                    b.ToTable("Services", (string)null);
+                    b.ToTable("Services");
                 });
 
             modelBuilder.Entity("App_QLPK.Domain.Entities.ServiceOrder", b =>
@@ -620,7 +623,7 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("ServiceId");
 
-                    b.ToTable("ServiceOrders", (string)null);
+                    b.ToTable("ServiceOrders");
                 });
 
             modelBuilder.Entity("App_QLPK.Domain.Entities.ServiceResult", b =>
@@ -652,6 +655,9 @@ namespace Infrastructure.Migrations
                     b.Property<int>("TestByDoctorId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("Id")
                         .HasName("PK_ServiceR_3214EC07193A0356");
 
@@ -659,7 +665,7 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("TestByDoctorId");
 
-                    b.ToTable("ServiceResults", (string)null);
+                    b.ToTable("ServiceResults");
                 });
 
             modelBuilder.Entity("App_QLPK.Domain.Entities.ServiceResultDetail", b =>
@@ -696,7 +702,7 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("ServiceResultId");
 
-                    b.ToTable("ServiceResultDetails", (string)null);
+                    b.ToTable("ServiceResultDetails");
                 });
 
             modelBuilder.Entity("App_QLPK.Domain.Entities.Specialty", b =>
@@ -728,7 +734,7 @@ namespace Infrastructure.Migrations
                     b.HasIndex(new[] { "Name" }, "UQ_Specialty_737584F6E052D4DD")
                         .IsUnique();
 
-                    b.ToTable("Specialties", (string)null);
+                    b.ToTable("Specialties");
                 });
 
             modelBuilder.Entity("App_QLPK.Domain.Entities.User", b =>
@@ -809,7 +815,7 @@ namespace Infrastructure.Migrations
                         .IsUnique()
                         .HasFilter("[Email] IS NOT NULL");
 
-                    b.ToTable("Users", (string)null);
+                    b.ToTable("Users");
                 });
 
             modelBuilder.Entity("App_QLPK.Domain.Entities.Appointment", b =>

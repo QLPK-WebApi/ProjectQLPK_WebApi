@@ -12,9 +12,19 @@ public class DoctorRepository : RepositoryBase<Doctor>, IDoctorRepository
     {
     }
 
-    public Task<User?> GetByUsernameAsync(string username, CancellationToken ct = default)
+    public Task<User?> GetByUsernameAsync(string name, CancellationToken ct = default)
     {
-        return _context.Users.FirstOrDefaultAsync(u => u.Username == username, ct);
+        return _context.Users.FirstOrDefaultAsync(u => u.FullName == name, ct);
+    }
+
+    public async Task<List<Doctor>> GetAllWithDetailsAsync(CancellationToken ct = default)
+    {
+        return await _context.Doctors
+                    .AsNoTracking()
+                    .Include(d => d.User)
+                    .Include(d => d.DoctorSpecialties)
+                        .ThenInclude(ds => ds.Specialty)
+                    .ToListAsync(ct);
     }
 }
     

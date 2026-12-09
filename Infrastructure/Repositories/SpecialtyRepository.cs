@@ -9,26 +9,34 @@ public class SpecialtyRepository : RepositoryBase<Specialty>, ISpecialtyReposito
 {
     public SpecialtyRepository(QlpkDbContext context) : base(context) { }
 
-    public async Task<List<Specialty>> GetByIdAsync(List<int> id, CancellationToken ct = default)
-    {
-        if (id == null || id.Count == 0)
-            return new List<Specialty>();
-        
-        return await _context.Specialties
-            .Where(s => id.Contains(s.Id))
-            .ToListAsync(ct);
-    }
-
-    public async Task<bool> ExistsAsync(int id, CancellationToken ct = default)
-    {
-        return await _context.Specialties
-            .AnyAsync(s => s.Id == id, ct);
-    }
+    
 
     public Task<Specialty?> GetByNameAsync(string name, CancellationToken ct = default)
     {
         return _context.Specialties.FirstOrDefaultAsync(s => s.Name == name, ct);
     }
 
+
+    public async Task<List<Specialty>> GetByIdAsync(List<int> id, CancellationToken ct = default)
+    {
+        if (id == null || id.Count == 0)
+            return new List<Specialty>();
+
+        return await _context.Specialties
+            .Where(s => id.Contains(s.Id))
+            .ToListAsync(ct);
+    }
+
+
+    public  Task<bool> ExistsAsync(string name, CancellationToken ct = default)
+    {
+        return _context.Specialties
+            .AnyAsync(s => s.Name == name , ct);
+    }
+
     
+
+    public Task SaveChangesAsync(CancellationToken ct = default)
+        => _context.SaveChangesAsync(ct);
+        
 }

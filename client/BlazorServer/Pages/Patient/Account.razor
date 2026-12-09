@@ -27,136 +27,144 @@
         </MudPaper>
 
         <MudCardContent Class="pa-4">
+            @if (!_isLoggedIn)
+            {
+                <!-- Đăng ký / Đăng nhập -->
+                <MudTabs Rounded="true" Elevation="0" Class="mb-4" Centered>
+                    <MudTabPanel Text="Đăng ký">
+                        <MudStack Spacing="3">
+                            <MudTextField T="string"
+                                        Label="Username"
+                                        Placeholder="nguyenvana..."
+                                        @bind-Value="Register.Username"
+                                        Variant="Variant.Outlined"
+                                        Margin="Margin.Dense"
+                                        FullWidth="true"/>                            <!-- Họ và tên -->
+                            <MudTextField T="string" Label="Họ và tên" Placeholder="Nguyễn Văn A"
+                                          @bind-Value="Register.FullName" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                          FullWidth="true" />
 
-            <!-- Đăng ký / Đăng nhập -->
-            <MudTabs Rounded="true" Elevation="0" Class="mb-4" Centered>
-                <MudTabPanel Text="Đăng ký">
-                    <MudStack Spacing="3">
+                            <!-- Số điện thoại -->
+                            <MudTextField T="string" Label="Số điện thoại" Placeholder="09xxxxx"
+                                          @bind-Value="Register.Phone" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                          InputType="InputType.Telephone" FullWidth="true" />
 
-                        <!-- Họ và tên -->
-                        <MudTextField T="string" Label="Họ và tên" Placeholder="Nguyễn Văn A"
-                        @bind-Value="Register.FullName"
-                                      Variant="Variant.Outlined" Margin="Margin.Dense" FullWidth="true" />
+                            <MudDatePicker Label="Ngày sinh" Variant="Variant.Outlined" @bind-Date="Register.DateOfBirth"
+                                           Margin="Margin.Dense" />
 
-                        <!-- Số điện thoại -->
-                        <MudTextField T="string" Label="Số điện thoại" Placeholder="09xxxxx"
-                        @bind-Value="Register.Phone"
-                                      Variant="Variant.Outlined" Margin="Margin.Dense" InputType="InputType.Telephone"
-                                      FullWidth="true" />
+                            <!-- Mật khẩu -->
+                            <MudTextField T="string" Label="Mật khẩu" @bind-Value="Register.Password" Placeholder="••••••••"
+                                          Variant="Variant.Outlined" Margin="Margin.Dense" InputType=@(_showPassword? InputType.Text:
+                                          InputType.Password) Adornment="Adornment.End"
+                                          AdornmentIcon="@(_showPassword ? Icons.Material.Filled.VisibilityOff : Icons.Material.Filled.Visibility)"
+                                          OnAdornmentClick="TogglePassword" Required="true" FullWidth="true" />
 
-                        <MudDatePicker Label="Ngày sinh" Variant="Variant.Outlined" @bind-Date="Register.DateOfBirth"  Margin="Margin.Dense"  />
+                            <!-- OTP -->
+                            @* <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
 
-                        <!-- Mật khẩu -->
-                        <MudTextField T="string" Label="Mật khẩu" @bind-Value="Register.Password" 
-                        Placeholder="••••••••" Variant="Variant.Outlined"
-                                      Margin="Margin.Dense" InputType=@(_showPassword ? InputType.Text : InputType.Password)
-                                      Adornment="Adornment.End"
-                                      AdornmentIcon="@(_showPassword ? Icons.Material.Filled.VisibilityOff : Icons.Material.Filled.Visibility)"
-                                      OnAdornmentClick="TogglePassword" Required="true" FullWidth="true" />
+                                <MudTextField T="string" Label="Mã xác thực OTP" @bind-Value="Register.OTP"
+                                              Placeholder="6 chữ số" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                              FullWidth="true" />
 
-                        <!-- OTP -->
-                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                                <MudButton Variant="Variant.Outlined" Color="Color.Default"
+                                           Style="height:40px; min-width:100px;" Class="mt-1" OnClick="SendOTP">
+                                    Gửi OTP
+                                </MudButton>
 
-                            <MudTextField T="string" Label="Mã xác thực OTP" @bind-Value="Register.OTP" 
-                            Placeholder="6 chữ số"
-                                          Variant="Variant.Outlined" Margin="Margin.Dense" FullWidth="true" />
+                            </MudStack> *@
 
-                            <MudButton Variant="Variant.Outlined" Color="Color.Default"
-                                       Style="height:40px; min-width:100px;" Class="mt-1" OnClick="SendOTP">
-                                Gửi OTP
+                            <!-- Submit -->
+                            <MudButton Variant="Variant.Filled" Color="Color.Dark" FullWidth="true" Size="Size.Large"
+                                       Class="mt-2" OnClick="RegisterAccount">
+                                Đăng ký
                             </MudButton>
 
                         </MudStack>
+                    </MudTabPanel>
 
-                        <!-- Submit -->
-                        <MudButton Variant="Variant.Filled" Color="Color.Dark" FullWidth="true" Size="Size.Large"
-                                   Class="mt-2" OnClick="RegisterAccount">
-                            Đăng ký
-                        </MudButton>
+                    <MudTabPanel Text="Đăng nhập">
+                        <MudStack Spacing="3">
+
+                            <MudTextField T="string" Label="Username" Placeholder="nguyenvana"
+                                          @bind-Value="_Login.Username" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                          InputType="InputType.Telephone" FullWidth="true" />
+
+                            <MudTextField T="string" Label="Mật khẩu" @bind-Value="_Login.Password" Placeholder="••••••••"
+                                          Variant="Variant.Outlined" Margin="Margin.Dense" InputType=@(_showPassword? InputType.Text:
+                                          InputType.Password) Adornment="Adornment.End"
+                                          AdornmentIcon="@(_showPassword ? Icons.Material.Filled.VisibilityOff : Icons.Material.Filled.Visibility)"
+                                          OnAdornmentClick="TogglePassword" Required="true" FullWidth="true" />
+
+                            <MudButton Variant="Variant.Filled" Color="Color.Dark" FullWidth="true" Size="Size.Large"
+                                       OnClick="LoginAccount">
+                                Đăng nhập
+                            </MudButton>
+
+                        </MudStack>
+                    </MudTabPanel>
+
+                </MudTabs>
+
+
+
+
+                @* @if (!string.IsNullOrWhiteSpace(Message))
+                {
+                    <MudAlert Severity="@MessageSeverity" Class="mb-4" ShowCloseIcon="true" CloseIconClicked="ClearMessage">
+                        @Message
+                    </MudAlert>
+                } *@
+            }
+            else
+            {
+                <!-- Hồ sơ bệnh nhân -->
+                <MudPaper Outlined="true" Class="pa-4">
+
+                    <!-- Patient header -->
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-4">
+
+                        <MudAvatar Size="Size.Medium" Color="Color.Default">
+                            <MudIcon Icon="@Icons.Material.Filled.Person" />
+                        </MudAvatar>
+
+                        <MudStack>
+                            <MudText Typo="Typo.subtitle1" Class="font-weight-medium">
+                                @Profile.FullName
+                            </MudText>
+
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                @Profile.PatientCode · @Profile.Gender · @Profile.DayOfBirth
+                            </MudText>
+                        </MudStack>
 
                     </MudStack>
-                </MudTabPanel>
 
-                <MudTabPanel Text="Đăng nhập">
                     <MudStack Spacing="3">
 
-                        <MudTextField T="string" Label="Số điện thoại" Placeholder="09xx xxx xxx" @bind-Value="_Login.Phone"
-                                      Variant="Variant.Outlined" Margin="Margin.Dense" InputType="InputType.Telephone"
+                        <!-- Địa chỉ -->
+                        <MudTextField T="string" Label="Địa chỉ liên hệ" @bind-Value="Profile.Address"
+                                      Placeholder="Số nhà, đường, quận, thành phố" Variant="Variant.Outlined" Margin="Margin.Dense"
                                       FullWidth="true" />
 
-                        <MudTextField T="string" Label="Mật khẩu" @bind-Value="_Login.Password" Placeholder="••••••••" Variant="Variant.Outlined"
-                                      Margin="Margin.Dense" InputType=@(_showPassword ? InputType.Text : InputType.Password)
-                                      Adornment="Adornment.End"
-                                      AdornmentIcon="@(_showPassword ? Icons.Material.Filled.VisibilityOff : Icons.Material.Filled.Visibility)"
-                                      OnAdornmentClick="TogglePassword" Required="true" FullWidth="true" />
+                        <!-- Email -->
+                        <MudTextField T="string" Label="Email" @bind-Value="Profile.Email" Placeholder="email liên hệ"
+                                      Variant="Variant.Outlined" Margin="Margin.Dense" InputType="InputType.Email" FullWidth="true" />
 
+                        <!-- Save -->
                         <MudButton Variant="Variant.Filled" Color="Color.Dark" FullWidth="true" Size="Size.Large"
-                        OnClick="LoginAccount">
-                            Đăng nhập
+                                   Disabled=@_saving OnClick="SaveProfile">
+                            @(_saving ? "Đang lưu..." : "Lưu hồ sơ")
                         </MudButton>
 
                     </MudStack>
-                </MudTabPanel>
 
-            </MudTabs>
-
-
-
-
-            @if (!string.IsNullOrWhiteSpace(Message))
-            {
-                <MudAlert Severity="@MessageSeverity"
-                        Class="mb-4" 
-                        ShowCloseIcon="true"
-                        CloseIconClicked="ClearMessage">
-                    @Message
-                </MudAlert>
+                </MudPaper>
             }
-
 
             
 
-            <!-- Hồ sơ bệnh nhân -->
-            <MudPaper Outlined="true" Class="pa-4">
-
-                <!-- Patient header -->
-                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-4">
-
-                    <MudAvatar Size="Size.Medium" Color="Color.Default">
-                        <MudIcon Icon="@Icons.Material.Filled.Person" />
-                    </MudAvatar>
-
-                    <MudStack>
-                        <MudText Typo="Typo.subtitle1" Class="font-weight-medium">
-                            @Profile.FullName
-                        </MudText>
-
-                        <MudText Typo="Typo.body2" Color="Color.Secondary">
-                            @Profile.PatientCode · @Profile.Gender · @Profile.Age
-                        </MudText>
-                    </MudStack>
-
-                </MudStack>
-
-                <MudStack Spacing="3">
-
-                    <!-- Địa chỉ -->
-                    <MudTextField T="string" Label="Địa chỉ liên hệ" @bind-Value="Profile.Address" Placeholder="Số nhà, đường, quận, thành phố"
-                                  Variant="Variant.Outlined" Margin="Margin.Dense" FullWidth="true" />
-
-                    <!-- Email -->
-                    <MudTextField T="string" Label="Email" @bind-Value="Profile.Email" Placeholder="email liên hệ" Variant="Variant.Outlined"
-                                  Margin="Margin.Dense" InputType="InputType.Email" FullWidth="true" />
-
-                    <!-- Save -->
-                    <MudButton Variant="Variant.Filled" Color="Color.Dark" FullWidth="true" Size="Size.Large"
-                    OnClick="SaveProfile">
-                        Lưu hồ sơ
-                    </MudButton>
-
-                </MudStack>
-
-            </MudPaper>
+            
+            
 
         </MudCardContent>
 

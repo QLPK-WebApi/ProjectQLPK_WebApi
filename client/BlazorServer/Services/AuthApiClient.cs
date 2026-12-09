@@ -25,13 +25,37 @@ public class AuthApiClient
         try
         {
             var err = await res.Content.ReadFromJsonAsync<ApiResponse<object>>(cancellationToken: ct);
-            if (!string.IsNullOrWhiteSpace(err?.Message)) 
+            if (!string.IsNullOrWhiteSpace(err?.Message))
                 return err.Message;   // nếu hợp lệ -> trả về message từ server
         }
-        catch (JsonException){/* ignore */}
+        catch (JsonException) {/* ignore */}
+
         return $"Lỗi {(int)res.StatusCode}";
     }
+
+
+    // public async Task SendOTPAsync(string phone, CancellationToken ct = default)
+    // {
+
+    //     var res = await _http.PostAsJsonAsync("api/auth/send-otp", new { Phone = phone }, ct);
+
+    //     if (!res.IsSuccessStatusCode)
+    //         throw new ApiException(await AuthApiClient.ReadMessageAsync(res, ct));
+
+    // }
+
+
+    public async Task RegisterAsync(RegisterModel model, CancellationToken ct = default)
+    {
+
+        var res = await _http.PostAsJsonAsync("api/auth/register", model, ct);
+
+        if (!res.IsSuccessStatusCode)
+            throw new ApiException(await ReadMessageAsync(res, ct));
+
+    }
 }
+
 
 /// <summary>Lỗi trả về từ API, hiển thị message thân thiện lên UI.</summary>
 public class ApiException : Exception

@@ -68,7 +68,31 @@ public class InvoiceApiClient
         var result = await res.Content.ReadFromJsonAsync<ApiResponse<List<InvoiceDetailModel>>>(cancellationToken:ct);
 
         return result?.Data ?? new List<InvoiceDetailModel>();
-        
-        
     }
+
+    public async Task ConfirmPaymentAsync(int id, CancellationToken ct = default)
+    {
+        AttachAuthHeader();
+
+        var res = await _http.PutAsync($"api/invoices/{id}/confirm-payment",null, ct);
+
+        if (!res.IsSuccessStatusCode)
+            throw new ApiException(await AuthApiClient.ReadMessageAsync(res,ct));
+
+    }
+
+    public async Task<InvoiceDetailModel> GetInvoiceDetailAsync(int id, CancellationToken ct = default)
+    {
+        AttachAuthHeader();
+
+        var res = await _http.GetAsync($"api/invoices/{id}", ct);
+
+        if(!res.IsSuccessStatusCode)
+            throw new ApiException(await AuthApiClient.ReadMessageAsync(res, ct));
+        
+        var result = await res.Content.ReadFromJsonAsync<ApiResponse<InvoiceDetailModel>>(cancellationToken: ct);
+
+        return result?.Data ?? new(); 
+    }
+    
 }

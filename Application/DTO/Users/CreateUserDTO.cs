@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace App_QLPK.Application.DTO;
 
 public class CreateUserDTO
@@ -10,7 +12,8 @@ public class CreateUserDTO
     public string Password {get;set;} = string.Empty;
     public string? Alias { get; set; }
     public string Phone { get; set; } = string.Empty;
-    public string? AdditionalData {get;set;} 
+    public string? AdditionalData {get;set;}
+ 
 
     public string RoleCode { get; set; } = string.Empty;
 }

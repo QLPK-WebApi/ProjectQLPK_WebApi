@@ -27,7 +27,8 @@
         <MudStack Row="true" Spacing="1">
 
             <MudSelect T="string" 
-                        @bind-Value="_period" 
+                        Value="_period"
+                        ValueChanged="OnPeriodChanged"
                         Variant="Variant.Outlined" 
                         Margin="Margin.Dense">
 
@@ -50,20 +51,24 @@
             </MudSelect>
 
 
-            <MudSelect T="string" 
-                        @bind-Value="_branch" 
+            <MudSelect T="int?" 
+                        Value="_branchId"
+                        ValueChanged="OnBranchChanged"
                         Variant="Variant.Outlined" 
                         Margin="Margin.Dense">
 
-                <MudSelectItem Value="@("Tất cả chi nhánh")">
+                <MudSelectItem T="int?"
+                Value="@((int?)null)">
                     Tất cả chi nhánh
                 </MudSelectItem>
 
-                <MudSelectItem Value="@("Chi nhánh Quận 1")">
+                <MudSelectItem T="int?"
+                Value="@((int?)1)">
                     Chi nhánh Quận 1
                 </MudSelectItem>
 
-                <MudSelectItem Value="@("Chi nhánh Quận 7")">
+                <MudSelectItem T="int?"
+                Value="@((int?)2)">
                     Chi nhánh Quận 7
                 </MudSelectItem>
 
@@ -102,7 +107,7 @@
 
                 <MudPaper Elevation="1" Style="padding: 20px;">
 
-                    <MudText Typo="Typo.body2" Color="Color.Success">
+                    <MudText Typo="Typo.body2" Color="Color.Success" >
 
                         Doanh thu tháng 10/2020
 
@@ -110,7 +115,7 @@
 
                     <MudText Typo="Typo.h5" Style="font-weight: 600;">
 
-                        @TotalRevenue.ToString("N0") VNĐ
+                        @_report.TotalRevenue.ToString("N0") VNĐ
                         @* 235.854.000 đ *@
 
                     </MudText>
@@ -131,7 +136,7 @@
                     </MudText>
 
                     <MudText Typo="Typo.h5" Style="font-weight: 600;">
-                        @TotalAppointments
+                        @_report.TotalAppointments
                         @* 688 *@
 
                     </MudText>
@@ -146,14 +151,14 @@
                 <MudPaper Elevation="1" Style="padding: 20px;">
 
                     <MudText Typo="Typo.body2" Color="Color.Success">
-
+                        
                         Bệnh nhân mới
 
                     </MudText>
 
                     <MudText Typo="Typo.h5" Style="font-weight: 600;">
-
-                        92
+                    @_report.NewPatient
+                        
 
                     </MudText>
 
@@ -165,12 +170,12 @@
 
 
         <!-- ==================== BIỂU ĐỒ ==================== -->
-        <MudGrid Spacing="3">
+        <MudGrid Spacing="3" Style="text-align: center">
 
             <!-- Doanh thu -->
             <MudItem xs="12" lg="6">
 
-                <MudPaper Elevation="1" Style="height: 100%;">
+                <MudPaper Elevation="3" Style="height: 100%;">
 
                     <MudStack Style="padding: 16px;">
 
@@ -184,32 +189,15 @@
 
                     <MudDivider />
 
-                    <MudStack Row="true" AlignItems="AlignItems.End" Justify="Justify.SpaceAround"
-                              Style="height: 280px; padding: 30px 20px 20px;">
+                    <MudStack Row="true" AlignItems="AlignItems.End" Justify="Justify.SpaceAround">
 
-                        <div class="report-bar" style="height: 45%;">
-                            <span>T7</span>
-                        </div>
+                        <MudChart ChartType="ChartType.Bar"
+                                ChartSeries="@RevenueSeries"
+                                XAxisLabels="@RevenueLabels"
+                                Width="100%"
+                                Height="300px">
+                        </MudChart>
 
-                        <div class="report-bar" style="height: 62%;">
-                            <span>T8</span>
-                        </div>
-
-                        <div class="report-bar" style="height: 55%;">
-                            <span>T9</span>
-                        </div>
-
-                        <div class="report-bar" style="height: 80%;">
-                            <span>T10</span>
-                        </div>
-
-                        <div class="report-bar" style="height: 70%;">
-                            <span>T11</span>
-                        </div>
-
-                        <div class="report-bar" style="height: 90%;">
-                            <span>T12</span>
-                        </div>
 
                     </MudStack>
 
@@ -221,7 +209,7 @@
             <!-- Lượt khám -->
             <MudItem xs="12" lg="6">
 
-                <MudPaper Elevation="1" Style="height: 100%;">
+                <MudPaper Elevation="3" Style="height: 100%;">
 
                     <MudStack Style="padding: 16px;">
 
@@ -235,32 +223,15 @@
 
                     <MudDivider />
 
-                    <MudStack Row="true" AlignItems="AlignItems.End" Justify="Justify.SpaceAround"
-                              Style="height: 280px; padding: 30px 20px 20px;">
+                    <MudStack Row="true" AlignItems="AlignItems.End" Justify="Justify.SpaceAround">
 
-                        <div class="report-bar" style="height: 48%;">
-                            <span>T7</span>
-                        </div>
-
-                        <div class="report-bar" style="height: 60%;">
-                            <span>T8</span>
-                        </div>
-
-                        <div class="report-bar" style="height: 72%;">
-                            <span>T9</span>
-                        </div>
-
-                        <div class="report-bar" style="height: 40%;">
-                            <span>T10</span>
-                        </div>
-
-                        <div class="report-bar" style="height: 48%;">
-                            <span>T11</span>
-                        </div>
-
-                        <div class="report-bar" style="height: 80%;">
-                            <span>T12</span>
-                        </div>
+                        <MudChart ChartType="ChartType.Bar" 
+                                ChartSeries="@AppointmentSeries"
+                                XAxisLabels="@AppointmentLabels"
+                                Width="100%" Height="300px">
+                            
+                        </MudChart>
+                        
 
                     </MudStack>
 
@@ -275,17 +246,17 @@
         <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Class="mt-1">
 
             <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Spacing="2">
-
+                
+                @foreach (var item in _report.LowStockMedicines)
+                {
                 <MudText Typo="Typo.body2">
 
-                    <strong>Cảnh báo tồn kho:</strong>
-                    3 loại thuốc sắp hết -
-                    Paracetamol 500mg (12 viên) /
-                    Amoxicillin 500mg (10 viên) /
-                    Vitamin C 1000mg (10 viên).
-
+                        <strong>Cảnh báo tồn kho: @item.MedicineName (@item.Quantity viên)</strong>
+                    
                 </MudText>
 
+                }
+                
                 <MudButton Variant="Variant.Outlined" Color="Color.Success" Size="Size.Small"><a href="/admin/catalog/"> Xem
                     danh mục thuốc</a>
 

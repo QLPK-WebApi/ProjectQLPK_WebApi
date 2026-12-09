@@ -6,7 +6,7 @@
 <!-- Tiêu đề -->
 <MudStack Row="true" AlignItems="AlignItems.Center">
     <MudChip T="string" Color="Color.Tertiary">
-        4
+        3
     </MudChip>
     <MudText Typo="Typo.h4" Style="font-weight: 700;">
         Chỉ định & kết quả
@@ -19,6 +19,16 @@
 </MudText>
 
 <MudGrid Spacing="3">
+    @if (_loading)
+    {
+        <MudText>Đang tải...</MudText>
+    }
+    else if (!string.IsNullOrEmpty(_error))
+    {
+        <MudAlert Severity="Severity.Error">
+            @_error
+        </MudAlert>
+    }
 
     <!-- ==================== -->
     <!-- DỊCH VỤ / XÉT NGHIỆM -->
@@ -28,7 +38,7 @@
 
         <MudPaper Elevation="1" Class="pa-4 h-100">
 
-            <MudText Typo="Typo.subtitle1" Style="font-weight: 600;" Class="mb-3">
+            <MudText Typo="Typo.subtitle1" Style="font-weight: 600; text-align: center" Class="mb-3">
                 Dịch vụ / xét nghiệm
             </MudText>
 
@@ -37,127 +47,96 @@
             <MudStack Spacing="1">
                 @foreach (var item in Services)
                 {
-                    <MudCheckBox T="bool" @bind-Value="item.Selected" Label="@item.Name" Color="Color.Primary" />
-                }
-               
-
-                
+                    <MudCheckBox T="bool" @bind-Value="item.Selected" Label="@item.ServiceName" Color="Color.Primary" />
+                }           
 
             </MudStack>
 
-            <MudSpacer />
+            <MudDivider />
 
-            <MudButton Variant="Variant.Filled" Color="Color.Dark" FullWidth="true"
-                       StartIcon="@Icons.Material.Filled.Send" OnClick="SendOrders" Disabled="@_sending" Class="mt-4">
-                @(_sending ? "Đang gửi..." : "Gửi chỉ định")
-                @* Gửi chỉ định *@
-            </MudButton>
+            @if (Services.Count == 0)
+            {
+                <MudText Class="pa-4" Color="Color.Warning" Align="Align.Center">
+                    Vui lòng chọn dịch vụ
+                </MudText>
+            }
+            else
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Dark" FullWidth="true"
+                           StartIcon="@Icons.Material.Filled.Send" OnClick="SendOrders" Disabled="@_sending" Class="mt-4">
+                    @(_sending ? "Đang gửi..." : "Gửi chỉ định")
+                    @* Gửi chỉ định *@
+                </MudButton>
+            }
+            
 
         </MudPaper>
 
     </MudItem>
 
+    <MudItem xs="12" lg="7">
+
+        <MudPaper Elevation="1"
+                    Class="pa-4 h-100">
+        
+            <MudText Typo="Typo.subtitle1"
+                    Style="font-weight: 600"
+                    Class="mb-3">
+                Thông tin chỉ định
+            </MudText>
+
+            <MudDivider Class="mb-3"/>
+            
+            @if (Order != null)
+            {
+                <MudStack Spacing="2">
+                    
+                    <MudText>
+                        Mã phiếu: @Order.OrderCode
+                    </MudText>
+
+                    <MudText>
+                        Ngày chỉ định: @Order.OrderDate
+                    </MudText>
+
+                    <MudText>
+                        Bác sĩ: @Order.DoctorName
+                    </MudText>
+
+                    <MudText>
+                        Trạng thái:
+                        <MudChip T="string"
+                                Color="Color.Info"
+                                Size="Size.Small">
+                            @Order.Status
+                        </MudChip>
+                    </MudText>
+
+                </MudStack>
+            }
+            else
+            {
+                <MudText Color="Color.Secondary"
+                        Align="Align.Center"
+                        Class="pa-4">
+                    Chưa có phiếu chỉ định
+                </MudText>
+            }
+
+        </MudPaper>
+
+
+    </MudItem>
 
     <!-- ================= -->
     <!-- NHẬP KẾT QUẢ -->
     <!-- ================= -->
 
-    <MudItem xs="12" lg="8">
-
-        <MudPaper Elevation="1" Class="h-100">
-
-            <MudText Class="pa-4 text-center">
-
-                <MudText Typo="Typo.subtitle1" Style="font-weight: 600;">
-                    Nhập kết quả
-                </MudText>
-
-            </MudText>
-
-            <MudDivider />
-
-            <MudTable Items="@Result" Hover="true" Dense="true" Striped="true">
-
-                <HeaderContent>
-
-                    <MudTh>
-                        Chỉ số
-                    </MudTh>
-
-                    <MudTh Style="width: 180px;">
-                        Giá trị
-                    </MudTh>
-
-                    <MudTh Style="width: 160px;">
-                        Tham chiếu
-                    </MudTh>
-
-                    <MudTh Style="width: 120px; text-align: center;">
-                        Bất thường
-                    </MudTh>
-
-                </HeaderContent>
-
-                <RowTemplate>
-
-                    <MudTd DataLabel="Chỉ số">
-
-                        <MudText Typo="Typo.body2" Style="font-weight: 500;">
-                            @context.Name
-                        </MudText>
-
-                    </MudTd>
-
-
-                    <MudTd DataLabel="Giá trị">
-
-                        <MudTextField T="string" @bind-Value="context.Value" Variant="Variant.Outlined"
-                                      Margin="Margin.Dense" FullWidth="true"
-                                      Class="@(context.IsAbnormal ? "result-abnormal" : "")" />
-
-                    </MudTd>
-
-
-                    <MudTd DataLabel="Tham chiếu">
-
-                        <MudText Typo="Typo.body2" Color="Color.Secondary">
-                            @context.Reference
-                        </MudText>
-
-                    </MudTd>
-
-
-                    <MudTd DataLabel="Bất thường">
-
-                        <MudStack Row="true" Justify="Justify.Center">
-
-                            <MudCheckBox T="bool" @bind-Value="context.IsAbnormal" Color="Color.Error" />
-
-                        </MudStack>
-
-                    </MudTd>
-
-                </RowTemplate>
-
-                <NoRecordsContent>
-
-                    <MudText Class="pa-4" Color="Color.Secondary">
-                        Chưa có kết quả xét nghiệm.
-                    </MudText>
-
-                </NoRecordsContent>
-
-            </MudTable>
-
-
-            <MudDivider />
-
-
             <!-- Footer -->
 
             <MudStack Row="true" Justify="Justify.FlexEnd" Class="pa-4">
 
-                <MudButton Variant="Variant.Filled" Color="Color.Dark" StartIcon="@Icons.Material.Filled.Save" Disabled=@_saving
+                <MudButton Variant="Variant.Filled" Color="Color.Dark" StartIcon="@Icons.Material.Filled.Save" Disabled=@_saving 
                            OnClick="SaveResults">
                     @(_saving ? "Đang lưu..." : "Lưu kết quả")
                     
@@ -165,10 +144,22 @@
                 </MudButton>
 
             </MudStack>
+            @if(!string.IsNullOrWhiteSpace(_message))
+            {
+                <MudAlert Severity="Severity.Success"
+                        Class="mt-2">
+                    @_message
+                </MudAlert>
+            }
 
-        </MudPaper>
-
-    </MudItem>
+            @if (!string.IsNullOrWhiteSpace(_error))
+            {
+                <MudAlert Severity="Severity.Error"
+                        Class="mt-2">
+                    @_error
+                </MudAlert>
+            }
+        
 
 </MudGrid>
 

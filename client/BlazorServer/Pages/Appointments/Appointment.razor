@@ -83,13 +83,13 @@ else
                 </MudChip>
             </MudTd>
             <MudTd Class="text-end">
-                @if (context.Status == "Scheduled")
+                @if (context.Status == AppointmentStatus.Confirmed)
                 {
                     <MudButton Size="Size.Small" 
                         Variant="Variant.Outlined" 
                         Color="Color.Success" 
                         Class="me-1"
-                        OnClick="() => ChangeStatus(context,CheckedIn)">
+                        OnClick="() => ChangeStatus(context,AppointmentStatus.InProgress)">
                             Check-In
                     </MudButton>
 
@@ -102,13 +102,13 @@ else
                     </MudButton>
                 }
 
-                @if (context.Status is "Scheduled" or "CheckedIn")
+                @if (context.Status == AppointmentStatus.InProgress)
                 {
                     <MudButton Size="Size.Small" 
                         Variant="Variant.Outlined" 
                         Color="Color.Primary" 
                         Class="me-1"
-                        Onclick="() => ChangeStatus(context,Completed)">
+                        Onclick="() => ChangeStatus(context,AppointmentStatus.Completed)">
                             Hoàn tất
                     </MudButton>
                 }

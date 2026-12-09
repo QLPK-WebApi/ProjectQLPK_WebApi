@@ -63,4 +63,14 @@ public class AppointmentRepository : RepositoryBase<Appointment>, IAppointmentRe
     public Task SaveChangesAsync(CancellationToken ct = default)
         => _context.SaveChangesAsync(ct);
 
+    public async Task<List<Appointment>> GetByDateAsync(DateTime date, CancellationToken ct = default)
+    {
+        var startDate = date.Date;
+        var endDate = startDate.AddDays(1);
+
+        return await _context.Appointments
+                    .Where(a => a.AppointmentTime >= startDate
+                    && a.AppointmentTime < endDate)
+                    .ToListAsync();
+    }
 }

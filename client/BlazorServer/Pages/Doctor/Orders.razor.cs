@@ -1,199 +1,150 @@
 using BlazorServer.Models;
+using BlazorServer.Services;
+using Microsoft.AspNetCore.Components;
 
 namespace BlazorServer.Pages.Doctor;
 
 public partial class Orders
 {
+    [Parameter]
+    public int PatientId {get;set;}
+
+
+    [Inject] ServiceApiClient ServiceApi { get; set; } = default!;
+
+    [Inject] OrderApiClient OrderApi {get;set;} = default!;
+
+    [Inject] ServiceResultApiClient ResultApi {get;set;} = default!;
     private List<ServiceModel> Services = new();
 
     private List<TestResultModel> Result = new();
 
-    private ServiceOrderModel Order = new();
+    private ServiceOrderModel? Order;
 
-    private List<TestResultModel> SavedResults = new(); // Lưu tạm kết quả
 
-    private string Message = "";
+    private string? _error;
+    private string _message = "";
+
     private bool _sending;
     private bool _saving;
+    private bool _loading;
 
-
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
-        // Khởi tạo dữ liệu mẫu
-        Services = new List<ServiceModel>
+        await LoadAsync();
+    }
+
+    public async Task LoadAsync()
+    {
+        try
         {
-            new ()
-            {
-                Id = 1,
-                Code = "DV001",
-                Name = "Công thức máu",
-                Category = "Xét nghiệm",
-                Price = 156000,
-                Selected = true
-            },
+            _error = null;
+            _loading = true;
 
-            new ()
-            {
-                Id = 2,
-                Code = "DV002",
-                Name = "Đường huyết lúc đói",
-                Category = "Xét nghiệm",
-                Price = 100000,
-                Selected = true
-            },
+            Services = await ServiceApi.GetServiceAsync();
+                                        
+        }
+        catch (ApiException ex) { _error = ex.Message; }
+        catch { _error = "Không kết nối được tới API."; }
 
-            new ()
-            {
-                Id = 3,
-                Code = "DV003",
-                Name = "X-quang ngực thẳng",
-                Category = "Chuẩn đoán hình ảnh",
-                Price = 120000,
-                Selected = false
-            },
-
-            new ()
-            {
-                Id = 4,
-                Code = "DV004",
-                Name = "Siêu âm ổ bụng",
-                Category = "Chuẩn đoán hình ảnh",
-                Price = 200000,
-                Selected = false
-            },
-
-            new ()
-            {
-                Id = 5,
-                Code = "DV005",
-                Name = "Điện tim (ECG)",
-                Category = "Thăm dò chức năng",
-                Price = 85000,
-                Selected = false
-            }
-        };
+        finally { _loading = false; }
 
 
-        Result = new List<TestResultModel>
-        {
-            new ()
-            {
-                Id = 1,
-                Name = "Hồng cầu (RBC)",
-                Value = "4.6 T/L",
-                Reference = "4.2 – 5.4 T/L",
-                IsAbnormal = false
-            },
 
-            new ()
-            {
-                Id = 2,
-                Name = "Bạch cầu (WBC)",
-                Value = "7.1 G/L",
-                Reference = "4.0 – 10.0 G/L",
-                IsAbnormal = false
-            },
-
-            new ()
-            {
-                Id = 3,
-                Name = "Đường huyết lúc đói",
-                Value = "7.8 mmol/L",
-                Reference = "3.9 – 6.4 mmol/L",
-                IsAbnormal = true
-            },
-
-            new ()
-            {
-                Id = 4,
-                Name = "Tiểu cầu (PLT)",
-                Value = "240 G/L",
-                Reference = "150 – 400 G/L",
-                IsAbnormal = false
-            }
-    };
+        
     }
 
 
-    private void SendOrders()
+
+    private async Task SendOrders()
     {
         var selectedServices = Services.Where(s => s.Selected).ToList();
 
         if (!selectedServices.Any())
         {
-            Message = "Vui lòng chọn ít nhất một dịch vụ!";
+            _message = "Vui lòng chọn ít nhất một dịch vụ!";
             return;
         }
         _sending = true;
-        Message = "";
+        _message = "";
+        _error = null;
 
         try
         {
-            Order = new ServiceOrderModel
+            var request = new CreateServiceOrderModel
             {
-                Id = 1,
-                OrderCode = "CD001",
-                PatientId = 1,
-                PatientName = "Nguyễn Thị Lan",
-                DoctorId = 1,
-                DoctorName = "BS Nguyễn Văn Hoàng",
-                OrderDate = DateTime.Now,
+                PatientId = PatientId,
 
-                Services = selectedServices.Select(s => new ServiceModel
-                {
-                    Id = s.Id,
-                    Code = s.Code,
-                    Name = s.Name,
-                    Category = s.Category,
-                    Price = s.Price,
-                    Selected = true
-                }).ToList(),
-
-                Status = "Sent"
+                ServiceIds = selectedServices
+                            .Select(s => s.Id)
+                            .ToList()
             };
 
-            Message = $"Đã gửi {selectedServices.Count} dịch vụ thành công!";
+
+            // Tạo phiếu chỉ định
+            Order = await OrderApi.CreateOrderAsync(request);
+
+            // Bỏ chọn sau khi tạo phiếu thành công
+            foreach (var service in Services)
+            {
+                service.Selected = false;
+            }
+
+            _message = "Gửi chỉ định thành công";
 
         }
+        catch (ApiException ex) {_error = ex.Message;}
+        catch {_error = "Không thể gửi chỉ định";}
+
         finally { _sending = false; }
     }
 
 
-    private void SaveResults()
+    private async Task SaveResults()
     {
-        // Lưu kết quả xét nghiệm
-
-        if (!Result.Any())
+        if (Result == null || !Result.Any())
         {
-            Message = "Chưa có kết quả xét nghiệm!";
+            _message = "Chưa có kết quả xét nghiệm!";
             return;
         }
 
+        
         foreach (var item in Result)
         {
             if (string.IsNullOrWhiteSpace(item.Value))
             {
-                Message = $"Vui lòng nhập kết quả cho {item.Name}!";
+                _message = $"Vui lòng nhập kết quả cho {item.Name}";
                 return;
             }
         }
-
         _saving = true;
-        Message = "";
+        _message = "";
+        _error = null;
+
 
         try
         {
-            SavedResults = Result.Select(x => new TestResultModel
+            var request = new SaveTestResultModel
             {
-                Id = x.Id,
-                Name = x.Name,
-                Value = x.Value,
-                Reference = x.Reference,
-                IsAbnormal = x.IsAbnormal
-            }).ToList();
+                OrderDetailId = Order?.Id ?? 0,
 
-            Message = "Lưu kết quả xét nghiệm thành công!";
+                Results = Result.Select(x => new TestResultModel
+                {
+                    Id = x.Id,
+                    ServiceOrderId = Order?.Id ?? 0,
+                    Name = x.Name,
+                    Value = x.Value,
+                    Reference = x.Reference,
+                    IsAbnormal = x.IsAbnormal
+                }).ToList()
+            };
+
+            await ResultApi.SaveTestResultAsync(request);
+            _message = "Lưu kết quả xét nghiệm thành công!";
         }
-        finally { _saving = false; }
+        catch (ApiException ex) {_error = ex.Message;}
+        catch {_error = "Không thể lưu kết quả";}
+
+        finally {_saving = false;}
     }
 }

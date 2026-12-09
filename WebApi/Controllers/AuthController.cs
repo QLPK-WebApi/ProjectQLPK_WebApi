@@ -30,5 +30,14 @@ public class AuthController : ControllerBase
         return Ok(new { message = "Đăng nhập thành công", data = response });
     }
 
+    [HttpPost("register")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Register([FromBody] RegisterRequest request, CancellationToken ct)
+    {
+        var res = await _auth.RegisterAsync(request, ct);
+
+        return Ok(new { message = "Đăng ký thành công!", data = res});
+    }
+
 }
 

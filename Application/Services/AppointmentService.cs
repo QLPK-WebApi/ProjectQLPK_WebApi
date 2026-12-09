@@ -50,13 +50,15 @@ public class AppointmentService : IAppointmentService
     {
         if (dto.AppointmentTime < DateTime.Now) throw new AppException("Thời gian không được ở quá khứ");
 
-        if (!await _repo.PatientExistsAsync(dto.PatientId, ct)) throw new AppException("Bệnh nhân không tồn tại.");
+        if (!await _repo.PatientExistsAsync(dto.PatientId, ct)) 
+            throw new AppException("Bệnh nhân không tồn tại.");
 
 
-        if (!await _repo.DoctorExistsAsync(dto.DoctorId, ct)) throw new AppException("Bác sĩ không tồn tại.");
+        if (!await _repo.DoctorExistsAsync(dto.DoctorId, ct))   throw new AppException("Bác sĩ không tồn tại.");
 
 
-        if(await _repo.HasConflictAsync(dto.DoctorId, dto.AppointmentTime, null, ct)) throw new AppException("Bác sĩ đã có lịch hẹn khác vào thời điểm này.");
+        if(await _repo.HasConflictAsync(dto.DoctorId, dto.AppointmentTime, null, ct)) 
+            throw new AppException("Bác sĩ đã có lịch hẹn khác vào thời điểm này.");
 
 
 
@@ -152,5 +154,13 @@ public class AppointmentService : IAppointmentService
         await _repo.SaveChangesAsync(ct);
         
     }
-    
+
+    public async Task<List<AppointmentDTO>> GetByDateAsync(DateTime date, CancellationToken ct = default)
+    {
+        var entities = await _repo.GetByDateAsync(date, ct);
+
+        return entities.Select(a => a.ToDto()).ToList();
+
+
+    }
 }

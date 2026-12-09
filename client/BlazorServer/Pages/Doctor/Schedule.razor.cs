@@ -1,4 +1,6 @@
 using BlazorServer.Models;
+using BlazorServer.Pages.Appointments;
+using BlazorServer.Services;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
 
@@ -6,104 +8,106 @@ namespace BlazorServer.Pages.Doctor;
 
 public partial class Schedule
 {
+    [Inject] AppointmentApiClient AppointmentApi {get;set;} = default!;
+    
     private List<AppointmentModel> Appointments = new();
 
-    private const string Waiting = "Waiting";
-    private const string Confirmed = "Confirmed";
-    private const string InProgress = "InProgress";
-    private const string Completed = "Completed";
-    private const string Cancelled = "Cancelled";
+    private bool _loading = false;
+    private bool _processing = false;
+    private string? _error;
+    private string _message = "";
 
-
-    protected override Task OnInitializedAsync()
+    protected override async Task OnInitializedAsync()
     {
-        Appointments = new List<AppointmentModel>
-        {
-            new()
-            {
-                Id = 1,
-                PatientId = 1,
-                PatientName = "Nguyễn Thị Lan",
-                AppointmentTime = DateTime.Today.AddHours(8).AddMinutes(30),
-                Reason = "Đau đầu, chóng mặt",
-                Status = Waiting,
-            },
-            new()
-            {
-                Id = 2,
-                PatientId = 2,
-                PatientName = "Trần Văn Bình",
-                AppointmentTime = DateTime.Today.AddHours(9),
-                Reason = "Tái khám huyết áp",
-                Status = Confirmed
-            },
-            new()
-            {
-                Id = 3,
-                PatientId = 3,
-                PatientName = "Lê Minh Châu",
-                AppointmentTime = DateTime.Today.AddHours(9).AddMinutes(30),
-                Reason = "Ho, sốt nhẹ",
-                Status = Confirmed
-            },
-            new()
-            {
-                Id = 4,
-                PatientId = 4,
-                PatientName = "Phạm Quốc Anh",
-                AppointmentTime = DateTime.Today.AddHours(8),
-                Reason = "Khám tổng quát",
-                Status = Completed
-            },
-        };
-
-        return Task.CompletedTask;
+        await LoadAppointments();
     }
+
+    private async Task LoadAppointments()
+    {
+        try
+        {
+            _loading = true;
+            _error = null;
+
+            Appointments = await AppointmentApi.GetByDateAsync(DateTime.Today);
+        }
+        catch (ApiException ex) {_error = ex.Message;}
+        catch {_error = "Không kết nối được tới API.";}
+
+        finally {_loading = false;}
+    }
+
+
+    // Lịch hẹn hôm nay
+    private List<AppointmentModel> TodayAppointments => 
+            Appointments.Where(a => a.AppointmentTime.Date == DateTime.Today).OrderBy(a => a.AppointmentTime).ToList();
+
 
     // <!-- Nút tiếp nhận -->
-    private void AcceptAppointment(int id)
+    private async Task AcceptAppointment(int id)
     {
-        var appointment = Appointments.FirstOrDefault(a => a.Id == id);
-
-        if (appointment == null)
+        if (_processing)
             return;
 
-        if (appointment.Status != Waiting)
-            return;
+        try
+        {
+            _processing = true;
+            _error = null;
 
-        appointment.Status = InProgress;
-        appointment.CheckInTime = DateTime.Now;
+            var success = await AppointmentApi.AcceptAsync(id);
+            
+        }
+        catch (ApiException ex) {_error = ex.Message;}
+        
     }
 
-    //!-- Nút hoàn tất -->
-    private void CompleteAppointment(int id)
+    // <!-- Nút hoàn tất -->
+    private async Task CompleteAppointment(int id)
     {
-        var appointment = Appointments.FirstOrDefault(a => a.Id == id);
-
-        if (appointment == null)
+        if (_processing)
             return;
 
-        if (appointment.Status != InProgress)
-            return;
+        try
+        {
+            _processing = true;
 
-        appointment.Status = Completed;
-        appointment.CheckInTime = DateTime.Now;
+            var success = await AppointmentApi.CompleteAsync(id);
+
+        }
+        catch(ApiException ex) {_error = ex.Message;}
     }
 
-    private void CancelAppointment(int id)
+
+    // <!-- Nút HỦY -->
+    private async Task CancelAppointment(int id)
     {
-        var appointment = Appointments.FirstOrDefault(a => a.Id == id);
-
-        if (appointment == null)
+        if (_processing)
             return;
 
-        if (appointment.Status != Waiting)
-            return;
+        try
+        {
+            _processing = true;
 
-        appointment.Status = Cancelled;
-        StateHasChanged();
+            var success = await AppointmentApi.CancelAsync(id);
+
+        }
+        catch (ApiException ex) { _error = ex.Message; }
     }
 
+
+    // Màu trạng thái
+    private Color GetAppointmentStatus(AppointmentStatus status)
+    {
+        return status switch
+        {
+            AppointmentStatus.Waiting => Color.Primary,
+            AppointmentStatus.Confirmed => Color.Info,
+            AppointmentStatus.InProgress => Color.Warning,
+            AppointmentStatus.Completed => Color.Success,
+            AppointmentStatus.Cancelled => Color.Error,
+            _ => Color.Default
+        };
+    }
     private class ScheduleItem
     {
         public string Time { get; set; } = "";
@@ -171,27 +175,13 @@ public partial class Schedule
     builder.CloseComponent();
 };
 
-    // private RenderFragment RenderShift(string shift)
-    // {
-
-
-    //         < MudChip T = "string"
-    //                 Size = "Size.Small"
-    //                 Color = "@GetShiftColor(shift)"
-    //                 Variant = "Variant.Filled" >
-
-    //                 @shift
-
-    //         </ MudChip >
-    // }
-
 
     private Color GetShiftColor(string shift)
     {
         return shift switch
         {
             "Ca sáng" => Color.Info,
-            "Ca chiều" => Color.Error,
+            "Ca chiều" => Color.Secondary,
             _ => Color.Default
         };
     }

@@ -1,101 +1,111 @@
 using BlazorServer.Models;
+using BlazorServer.Services;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.JSInterop;
 
 namespace BlazorServer.Pages.Doctor;
 
 public partial class Prescription
 {
-    private PatientModel SelectedPatient = new();
-    private PrescriptionModel Prescriptions = new();
-    private List<MedicineModel> Catalog = new();
-    private List<PrescriptionDetailModel> Medicines = new();
+    [Inject] IJSRuntime JS {get;set;} = default!;
+    [Inject] private MedicineApiClient medicineApi {get;set;} = default!;
 
+    [Inject] private PrescriptionApiClient prescriptionApi {get;set; }= default!;
+
+    [Inject] private PatientApiClient patientApi {get;set;} = default!;
+
+    [Parameter]
+    public int MedicalRecordId {get;set;}
+
+    private PatientModel SelectedPatient {get;set;}= new();
+    private MedicineModel? SelectedMedicine {get;set;}    
+
+    private SavePrescriptionModel Prescriptions {get;set;} = new();
     private string SearchMedicine = string.Empty;
     private string DoctorNote = string.Empty;
     private string Message = "";
     private bool _loading;
     private bool _saving;
+    private string? _error;
 
 
-
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
         // Khởi tạo dữ liệu màn hình
-        SelectedPatient = new PatientModel
-        {
-            Id = 1,
-            PatientCode = "BN-001",
-            FullName = "Nguyễn Thị Lan",
-            Gender = "Nữ",
-            DateOfBirth = new DateTime(1992, 5, 10)
-        };
+        Prescriptions.MedicalRecordId = MedicalRecordId;
 
-        Medicines = new List<PrescriptionDetailModel>
-        {
-            new()
-            {
-                MedicineId = 1,
-                MedicineName = "Paracetamol-500mg",
-                Dosage = "1 viên x 3 lần/ngày",
-                Quantity = 15,
-                Instruction = "Uống sau ăn"
-            },
-            new()
-            {
-                MedicineId = 2,
-                MedicineName = "Betaserc",
-                Dosage = "1 viên x 2 lần/ngày",
-                Quantity = 10,
-                Instruction = "Uống sáng-chiều, sau ăn"
-            }
-        };
+        await LoadAsync(0);
     }
+
+
+    private async  Task LoadAsync(int id)
+    {
+        try
+        {
+            _loading = true;
+            _error = null;
+
+            SelectedPatient = await patientApi.GetByIdAsync(id);
+
+            await LoadWarningAsync();
+
+        }
+        catch (ApiException ex) {_error = ex.Message;}
+
+        catch {_error = "Không kết nối được API.";}
+        finally {_loading = false;}
+    }
+
+
+    private async Task<IEnumerable<MedicineModel>> SearchMedicines(string medicineName, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(medicineName))
+            return new List<MedicineModel>();
+
+        return await medicineApi.SearchMedicinesAsync(medicineName, ct);
+    }
+
+
 
     private void AddMedicine()
     {
-        if (string.IsNullOrWhiteSpace(SearchMedicine))
-        {
-            Message = "Vui lòng nhập tên thuốc!";
+        if (SelectedMedicine == null)
             return;
-        }
 
-        var medicine = Catalog.FirstOrDefault(m => m.Name.Contains(SearchMedicine, StringComparison.OrdinalIgnoreCase));
-        if (medicine == null)
-        {
-            Message = "Không tìm thấy thuốc trong danh mục!";
-            return;
-        }
-        if (Medicines.Any(m => m.MedicineId == medicine.Id))
-        {
-            Message = "Thuốc đã có trong đơn!";
-            return;
-        }
+        bool exists = Prescriptions.Medicines.Any(
+            m => m.MedicineId == SelectedMedicine.Id
+        );
 
-        Medicines.Add(new PrescriptionDetailModel
+        if (exists)
+            return;
+        
+        Prescriptions.Medicines.Add(new PrescriptionDetailModel
         {
-            MedicineId = medicine.Id,
-            MedicineName = medicine.Name,
+            MedicineId = SelectedMedicine.Id,
+            MedicineName = SelectedMedicine.MedicineName,
             Dosage = "",
+            Quantity = 1,
             Instruction = ""
         });
 
-        SearchMedicine = "";
-        Message = "";
+        SelectedMedicine = null;
     }
 
     private void RemoveMedicine(PrescriptionDetailModel medicine)
     {
-        Medicines.Remove(medicine);
+        Prescriptions.Medicines.Remove(medicine);
     }
 
 
     private bool ValidateMedicines()
     {
-        if (Medicines.Count == 0)
+        if (Prescriptions.Medicines.Count == 0)
         {
             Message = "Vui lòng thêm ít nhất một loại thuốc!";
             return false;
         }
-        foreach (var item in Medicines)
+        foreach (var item in Prescriptions.Medicines)
         {
             if (item.Quantity <= 0)
             {
@@ -112,39 +122,78 @@ public partial class Prescription
 
         return true;
     }
-    private void SaveDraft()
+
+
+
+    // Xử lý cảnh báo :
+    [Parameter]
+    public int PatientId {get;set;}
+    
+    private List<PatientAllergiesModel> Allergies = new();
+    private List<LowStockMedicineModel> LowStockMedicines = new();   
+
+    private async Task LoadAllergiesAsync()
     {
-        // Lưu nháp
-        if (!ValidateMedicines())
-            return;
-
-        Prescriptions = new PrescriptionModel
-        {
-            PatientId = SelectedPatient.Id,
-            PatientName = SelectedPatient.FullName,
-            PrecriptionDate = DateTime.Now,
-            Details = Medicines.ToList(),
-            Status = "Draft"
-        };
-
-        Message = "Đã tạo dữ liệu đơn thuốc nháp!";
+        Allergies = await patientApi.GetAllergiesAsync(PatientId);
     }
 
-    private void SaveAndPrint()
+    private async Task LoadLowStockAsync()
+    {
+        LowStockMedicines = await medicineApi.GetLowStockAsync();
+    }
+
+    private async Task LoadWarningAsync()
+    {
+        try
+        {
+            _loading = true;
+            _error = null;
+
+            var allergy = patientApi.GetAllergiesAsync(PatientId);
+            
+            var stock = medicineApi.GetLowStockAsync();
+
+            await Task.WhenAll(allergy, stock);
+
+            Allergies = await allergy;
+            LowStockMedicines = await stock;
+        }
+        catch (ApiException ex) {_error = ex.Message;}
+        
+        finally{_loading = false;}
+
+
+    }
+
+
+
+
+
+    private async Task SaveAndPrint()
     {
         // Lưu đơn và in đơn
         if (!ValidateMedicines())
             return;
 
-        Prescriptions = new PrescriptionModel
+        try
         {
-            PatientId = SelectedPatient.Id,
-            PatientName = SelectedPatient.FullName,
-            PrecriptionDate = DateTime.Now,
-            Details = Medicines.ToList(),
-            Status = "Completed"
-        };
+            _saving = true;
+            _error = null;
+            
+            await prescriptionApi.SaveAsync(Prescriptions);
 
-        Message = "Đơn thuốc đã được chuẩn bị để in!";
+            Message = "Lưu đơn thuốc thành công";
+
+            await PrintPrescription();
+        }
+        catch (ApiException ex) {_error = ex.Message;}
+        catch {_error = "Không lưu được kết quả.";}
+        
+        finally{_saving = false;}
+    }
+
+    private async Task PrintPrescription()
+    {
+        await JS.InvokeVoidAsync("window.print");
     }
 }

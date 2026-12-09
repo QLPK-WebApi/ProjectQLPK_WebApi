@@ -2,11 +2,11 @@ namespace App_QLPK.Application.Interfaces;
 
 public interface IUnitOfWork
 {
-    Task<int> SaveChangesAsync(CancellationToken ct);
+    Task SaveChangesAsync(CancellationToken ct = default);
     
-    Task BeginTransactionAsync(CancellationToken ct);
+    Task BeginTransactionAsync(CancellationToken ct = default);
 
-    Task CommitAsync(CancellationToken ct);
+    Task CommitAsync(CancellationToken ct = default);
 
-    Task RollbackAsync(CancellationToken ct);
+    Task RollbackAsync(CancellationToken ct = default);
 }

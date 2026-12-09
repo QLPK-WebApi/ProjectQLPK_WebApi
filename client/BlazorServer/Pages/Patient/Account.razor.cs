@@ -1,37 +1,51 @@
+using System.Net.Sockets;
 using BlazorServer.Models;
+using BlazorServer.Services;
+using Microsoft.AspNetCore.Components;
 using MudBlazor;
 
 namespace BlazorServer.Pages.Patient;
 
 public partial class Account
 {
+    [Inject] private PatientApiClient patientApi {get;set;} = default!;
+
+    [Inject] private AuthApiClient authApi {get;set;} = default!;
+
+    [Inject] private NavigationManager Navigation {get;set;} = default!;
+
     private RegisterModel Register = new();
 
-    private LoginModel _Login = new();
+    private LoginRequest _Login = new();
+
     private PatientProfileModel Profile = new();
 
     private bool _showPassword;
-
+    private string? _error;
+    private bool _saving;
+    private bool _loading;
+    private bool _isLoggedIn; // trạng thái đăng nhập
     private string Message = "";
     private Severity MessageSeverity = Severity.Info;
 
 
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
         // Khởi tạo dữ liệu màn hình.
 
-        Profile = new PatientProfileModel
+        try
         {
-            PatientId = 1,
-            PatientCode = "BN-001",
-            FullName = "Nguyễn Thị Lan",
-            Gender = "Nữ",
-            Age = 34,
-            Address = "123 Nguyễn Trãi, Quận 5, TP.Hồ Chí Minh",
-            Email = "lan.nguyen@gmail.com"
-        };
+            _error = null;
+            _loading = true;
 
+            Profile = await patientApi.GetProfileAsync();
+            
+        }
+        catch (ApiException ex) { _isLoggedIn = false; _error = ex.Message;}
+        catch {_error = "Không kết nối được tới API.";}
+
+        finally {_loading = false;}
 
     }
 
@@ -40,19 +54,33 @@ public partial class Account
         _showPassword = !_showPassword;
     }
 
-    private void SendOTP()
-    {
-        if (string.IsNullOrWhiteSpace(Register.Phone))
-        {
-            ShowMessage("Vui lòng nhập số điện thoại.", Severity.Warning);
-        }
+    // private async Task SendOTP()
+    // {
+    //     if (string.IsNullOrWhiteSpace(Register.Phone))
+    //     {
+    //         ShowMessage("Vui lòng nhập số điện thoại.", Severity.Warning);
+    //     }
 
-        ShowMessage("Gửi OTP thành công. Mã OTP thử nghiệm là 123456.", Severity.Success);
-    }
+    //     try
+    //     {
+    //         _loading = true;
 
-    private void RegisterAccount()
+    //         await authApi.SendOTPAsync(Register.Phone);
+
+    //         ShowMessage("Mã OTP được gửi đến số điện thoại. ", Severity.Success);
+    //     }
+    //     catch (ApiException ex)
+    //     {
+    //         ShowMessage(ex.Message, Severity.Error);
+    //     }
+    //     catch {ShowMessage("Không thể gửi OTP.Vui lòng thử lại.", Severity.Warning);}
+        
+    //     finally {_loading = false;}
+    // }
+
+    private async Task RegisterAccount()
     {
-        if (string.IsNullOrWhiteSpace(Register.FullName) || string.IsNullOrWhiteSpace(Register.Phone) || string.IsNullOrWhiteSpace(Register.Password) || Register.DateOfBirth == null)
+        if (string.IsNullOrWhiteSpace(Register.FullName) || string.IsNullOrWhiteSpace(Register.Phone) || string.IsNullOrWhiteSpace(Register.Password) || Register.DateOfBirth == null )
         {
             ShowMessage("Vui lòng nhập đầy đủ thông tin đăng ký.", Severity.Warning);
             return;
@@ -64,34 +92,71 @@ public partial class Account
             return;
         }
 
-        if (Register.OTP != "123456")
+
+        try
         {
-            ShowMessage("Mã OTP không chính xác.", Severity.Error);
-            return;
+            _loading = true;
+
+            await authApi.RegisterAsync(Register);
+
+            ShowMessage("Đăng ký thành công!", Severity.Success);
+
+            Register = new RegisterModel();
+        }
+        catch (ApiException ex)
+        {
+            ShowMessage(ex.Message, Severity.Error);
+        }
+        catch
+        {
+            ShowMessage("Đăng ký thất bại. Vui lòng thử lại.", Severity.Warning);
         }
 
-        ShowMessage("Đăng ký thành công!", Severity.Success);
+        finally
+        {
+            _loading = false;
+        }
+
+        
     }
 
-    private void LoginAccount()
+    private async Task LoginAccount()
     {
-        if (string.IsNullOrWhiteSpace(_Login.Phone) || string.IsNullOrWhiteSpace(_Login.Password))
+        if (string.IsNullOrWhiteSpace(_Login.Username) || string.IsNullOrWhiteSpace(_Login.Password))
         {
-            ShowMessage("Vui lòng nhập số điện thoại và mật khẩu.", Severity.Warning);
+            ShowMessage("Vui lòng nhập username và mật khẩu.", Severity.Warning);
             return;
         }
 
-        if (_Login.Phone == "0933486486" && _Login.Password == "123456")
+        try
         {
+            _loading = true;
+
+            var request = new LoginRequest
+            {
+                Username = _Login.Username,
+                Password = _Login.Password
+            };
+            
+            await authApi.LoginAsync(request);
+
+            Profile = await patientApi.GetProfileAsync();
+
+            _isLoggedIn = true;
+
             ShowMessage("Đăng nhập thành công!", Severity.Success);
+
+            Navigation.NavigateTo("/patient/booking");
         }
-        else
+        catch (ApiException ex)
         {
-            ShowMessage("Số điện thoại hoặc mật khẩu không chính xác.", Severity.Error);
+            ShowMessage(ex.Message, Severity.Error);
         }
+
+        finally {_loading = false;}
     }
 
-    private void SaveProfile()
+    private async Task SaveProfile()
     {
         if (string.IsNullOrWhiteSpace(Profile.Address))
         {
@@ -105,7 +170,28 @@ public partial class Account
             return;
         }
 
-        ShowMessage("Lưu hồ sơ thành công!", Severity.Success);
+
+        try
+        {
+            _loading = true;
+
+            var model = new UpdatePatientProfileModel
+            {
+                Address = Profile.Address,
+                Email = Profile.Email
+            };
+
+            await patientApi.UpdateProfileAsync(model);
+
+            ShowMessage ("Cập nhật hồ sơ thành công!", Severity.Success);
+        }
+        catch (ApiException ex)
+        {
+            ShowMessage(ex.Message, Severity.Error);
+        }
+
+        finally { _loading = false ;}
+        
     }
 
     private void ShowMessage(string message, Severity severity)

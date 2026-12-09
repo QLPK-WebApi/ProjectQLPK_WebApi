@@ -7,7 +7,7 @@
 <MudStack Row="true" AlignItems="AlignItems.Center">
 
     <MudChip T="string" Color="Color.Tertiary" Size="Size.Medium">
-        3
+        4
     </MudChip>
 
     <MudText Typo="Typo.h4" Style="font-weight: 700;">
@@ -20,23 +20,56 @@
 </MudText>
 
 <!-- Thông tin bệnh nhân -->
-<MudPaper Elevation="1" Class="pa-3 mb-4">
-    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
-        <MudChip T="string" Color="Color.Primary" Variant="Variant.Outlined" Style="background-color: rgb(224, 226, 222)">
-            BN: Nguyễn Thị Lan · BN-00124 · Nữ · 34 tuổi
-        </MudChip>
-    </MudStack>
-</MudPaper>
+@if (_loading)
+{
+    <MudText>
+        Đang tải...
+    </MudText>
+}
+else if (!string.IsNullOrEmpty(_error))
+{
+    <MudAlert Severity="Severity.Error">
+        @_error
+    </MudAlert>
+}
+else
+{
+    
+        <MudPaper Elevation="1" Class="pa-3 mb-4">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                <MudIcon Icon="@Icons.Material.Filled.Person" Color="Color.Primary" />
+                <MudStack>
+                    **@SelectedPatient.FullName**
+                </MudStack>
+
+                <MudText Typo="Typo.body2" Color="Color.Secondary">
+                    BN:@SelectedPatient.PatientCode
+                    · @SelectedPatient.Gender
+                    · @(SelectedPatient.DateOfBirth.ToString("dd/MM/yyyy"))
+                </MudText>
+        
+            </MudStack>
+        </MudPaper>
+    
+
+
+}
+
 
 <!-- Tìm thuốc -->
 <MudPaper Elevation="1" Class="pa-3 mb-4">
     <MudStack Row="true" Spacing="2">
-        <MudTextField T="string" @bind-Value="SearchMedicine" Placeholder="Tìm & chọn thuốc trong danh mục..."
+        <MudAutocomplete T="MedicineModel" 
+        SearchFunc="SearchMedicines"
+        @bind-Value="SelectedMedicine" 
+        ToStringFunc="@(m => m?.MedicineName ?? "")"
+        Placeholder="Tìm & chọn thuốc trong danh mục..."
                       Variant="Variant.Outlined" Margin="Margin.Dense" Adornment="Adornment.Start"
-                      AdornmentIcon="@Icons.Material.Filled.Search" FullWidth="true" />
+                      AdornmentIcon="@Icons.Material.Filled.Search" FullWidth="true" 
+                      Clearable="true" />
 
-        <MudButton Variant="Variant.Outlined" Class="ma-1" Color="Color.Primary" OnClick="AddMedicine" Style="white-space: nowrap;">
-            Thêm vào đơn
+        <MudButton Variant="Variant.Outlined" Class="ma-1 " Color="Color.Primary" Style="white-space: nowrap" OnClick="AddMedicine" >
+            Thêm vào đơn thuốc
         </MudButton>
     </MudStack>
 </MudPaper>
@@ -44,7 +77,7 @@
 <!-- Danh sách thuốc -->
 <MudPaper Elevation="1" Class="mb-4">
 
-    <MudTable Items="@Medicines" Hover="true" Dense="true" Striped="true">
+    <MudTable Items="Prescriptions.Medicines" Hover="true" Dense="true" Striped="true">
 
         <HeaderContent>
             <MudTh>Tên thuốc</MudTh>
@@ -57,6 +90,7 @@
         </HeaderContent>
 
         <RowTemplate>
+            
             <MudTd DataLabel="Tên thuốc">
                 <MudText Typo="Typo.body2" Style="font-weight: 600;">
                     @context.MedicineName
@@ -97,13 +131,38 @@
 
 </MudPaper>
 
-<!-- Cảnh báo -->
-<MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mb-4">
+@if (_loading)
+{
+    <MudText>Đang tải...</MudText>
+}
+else
+{
+    <!-- Cảnh báo -->
+    @if (Allergies.Any())
+    {
+        <MudAlert Severity="Severity.Error" Class="mb-4">
 
-    <strong>Cảnh báo:</strong>
-    Bệnh nhân dị ứng Penicillin · Paracetamol 500mg chỉ còn 12 viên trong kho.
+            <strong>Cảnh báo dị ứng thuốc:</strong>
+            Bệnh nhân có tiền sử dị ứng với 
+            @string.Join(",", Allergies.Select(m => m.AllergyName))
 
-</MudAlert>
+        </MudAlert>
+    }
+
+    @if (LowStockMedicines.Any())
+    {
+        @foreach (var medicine in LowStockMedicines)
+        {
+            <MudAlert Severity="Severity.Warning" Class="mb-4">
+
+                <strong>Cảnh báo tồn kho:</strong>
+                @medicine.MedicineName chỉ còn
+                <strong>@medicine.Quantity</strong> trong kho.
+            </MudAlert>
+        }
+    }
+}
+
 
 <!-- Lời dặn bác sĩ -->
 <MudPaper Elevation="1" Class="pa-4 mb-4">
@@ -113,20 +172,17 @@
     </MudText>
 
     <MudTextField T="string" @bind-Value="DoctorNote" Placeholder="Tái khám sau 7 ngày, hạn chế thức khuya..."
-                  Variant="Variant.Outlined" Lines="3" FullWidth="true" />
+                  Variant="Variant.Outlined" Lines="2" FullWidth="true" />
 
 </MudPaper>
 
 <!-- Nút thao tác -->
 <MudStack Row="true" Justify="Justify.FlexEnd" Spacing="2">
 
-    <MudButton Variant="Variant.Outlined" Color="Color.Default" OnClick="SaveDraft">
-        Lưu nháp
-    </MudButton>
-
     <MudButton Variant="Variant.Filled" Color="Color.Dark" StartIcon="@Icons.Material.Filled.Print"
+    Disabled=@_saving
                OnClick="SaveAndPrint">
-        Lưu & In đơn
+        @(_saving ? "Đang lưu" : "Lưu & In đơn")
     </MudButton>
 
 </MudStack>
@@ -136,7 +192,6 @@
     
 
     
-}
 
 
 

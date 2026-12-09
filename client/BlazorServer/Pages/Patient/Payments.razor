@@ -76,9 +76,9 @@
                                 </MudStack>
 
                                 <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined"
-                                         Color="@(!invoice.IsPaid ? Color.Success : Color.Warning)">
+                                         Color="@(invoice.Status == InvoiceStatus.Paid ? Color.Success : Color.Warning)">
 
-                                    @(invoice.IsPaid ? "Đã thanh toán" : "Chưa thanh toán")
+                                    @(invoice.Status == InvoiceStatus.Unpaid ? "Đã thanh toán" : "Chưa thanh toán")
 
                                 </MudChip>
 

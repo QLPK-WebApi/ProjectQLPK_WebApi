@@ -11,7 +11,7 @@ public class ApiResponse<T>
 
 public class PagedResult<T>
 {
-    public List<T> Items { get; set; } = new()!;
+    public List<T> Items { get; set; } = new();
     public int PageIndex { get; set; }
     public int PageSize { get; set; }
     public int TotalCount { get; set; }
@@ -23,8 +23,9 @@ public class PagedResult<T>
 
 public class LoginRequest
 {
-    [Required(ErrorMessage = "Vui lòng nhập tên đăng nhập")]
+    [Required(ErrorMessage = "Vui lòng nhập username")]
     public string Username { get; set; } = "";
+    
 
     [Required(ErrorMessage = "Vui lòng nhập mật khẩu")]
     public string Password { get; set; } = "";

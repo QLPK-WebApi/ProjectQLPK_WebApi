@@ -43,7 +43,7 @@ public class CreateUserModel
 
     public string Address { get; set; } = string.Empty;
 
-    public string RoleName { get; set; } = string.Empty;
+    public string RoleCode { get; set; } = string.Empty;
 }
 
 

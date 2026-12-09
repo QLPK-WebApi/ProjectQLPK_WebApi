@@ -6,7 +6,7 @@ namespace App_QLPK.Domain.Entities;
 public class PrescriptionDetail
 {
     public int Id { get; set;}
-    public int PrescriptionId { get;}
+    public int PrescriptionId { get; set;}
     public int MedicineId { get; set;}
 
     public string Dosage { get; set;} = null!;  // liều dùng
@@ -19,4 +19,6 @@ public class PrescriptionDetail
 
     public Medicine Medicine { get; set;} = null!;
     public Prescription  Prescription { get; set;} = null!;
+
+    public DateTime CreatedAt {get;set;}
 }

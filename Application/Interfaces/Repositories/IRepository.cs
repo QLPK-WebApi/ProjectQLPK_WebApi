@@ -6,6 +6,8 @@ namespace App_QLPK.Application.Interfaces;
 
 public interface IRepository<T>
 {
+    Task<List<T>> GetAllAsync(CancellationToken ct = default);
+
     Task<T?> GetByIdAsync(int id, CancellationToken ct = default);
 
     Task AddAsync(T entity, CancellationToken ct = default);

@@ -41,7 +41,7 @@ public class DoctorService : IDoctorService
 
         try
         {   // check username
-            var existed = await _doctorRepo.GetByUsernameAsync(dto.Username, ct);
+            var existed = await _doctorRepo.GetByUsernameAsync(dto.FullName, ct);
 
             if (existed != null)
                 throw new AppException("Username đã tồn tại.");
@@ -69,19 +69,20 @@ public class DoctorService : IDoctorService
                 CreatedAt = dto.CreatedAt,
             };
             await _userRepo.AddAsync(user, ct);
-
+            await _unitOfWork.SaveChangesAsync(ct);
 
             // Add Specialty
             var specialties = new List<Specialty>();
 
-            foreach (var sp in dto.SpecialtyNames)
+            foreach (var spec in dto.SpecialtyNames)
             {
-                var name = sp.Trim();
+                var name = spec.Trim();
 
                 var existedSpec = await _specialtyRepo.GetByNameAsync(name, ct);
                 if (existedSpec != null)
                 {
-                    specialties.Add(existedSpec);
+                    specialties.Add(existedSpec); 
+                    
                 }
                 else
                 {
@@ -90,13 +91,14 @@ public class DoctorService : IDoctorService
                         Name = name,
                         Description = dto.SpecialtyDescription,
                         CreatedAt = DateTime.UtcNow,
-                        UpdatedAt = DateTime.UtcNow
                     };
-                    await _specialtyRepo.AddAsync(newSpec, ct);
+                    await _specialtyRepo.AddAsync(newSpec, ct); // Add vào database
 
-                    specialties.Add(newSpec); // Add vào List<Specialty>
+                    specialties.Add(newSpec); // Add vào List<Specialty>()
                 }
             }
+
+            await _unitOfWork.SaveChangesAsync(ct);
 
 
             // Tạo Doctor
@@ -114,19 +116,43 @@ public class DoctorService : IDoctorService
             };
 
             await _doctorRepo.AddAsync(doctor, ct);
+            await _unitOfWork.SaveChangesAsync(ct);
 
 
 
             await _unitOfWork.CommitAsync(ct);
 
-
             return doctor.ToDto();
         }
-        catch
+        catch (AppException ex)
         {
+            Console.WriteLine(ex.Message);
+            Console.WriteLine(ex.InnerException?.Message);
+
             await _unitOfWork.RollbackAsync(ct);
-            throw ;
+                throw;
         }
         
     }
+
+    public async Task<List<DoctorDTO>> GetAllAsync(CancellationToken ct = default)
+    {
+        var doctors = await _doctorRepo.GetAllWithDetailsAsync(ct);
+
+        var result = doctors.Select(d => new DoctorDTO
+        {
+            Id = d.Id,
+            Name = d.User?.FullName ?? string.Empty,
+            Phone = d.User?.Phone,
+
+            Specialties = d.DoctorSpecialties
+                            .Where(ds => ds.Specialty != null)
+                            .Select(ds => ds.Specialty.Name)
+                            .ToList()
+        }).ToList();          
+
+        return result;
+    }
+
+   
 }

@@ -21,4 +21,6 @@ public interface IAppointmentRepository : IRepository<Appointment>
     Task<bool> DoctorExistsAsync(int doctorId, CancellationToken ct = default);
 
     Task SaveChangesAsync(CancellationToken ct = default);
+
+    Task <List<Appointment>> GetByDateAsync(DateTime date, CancellationToken ct = default);
 }

@@ -4,20 +4,27 @@ namespace BlazorServer.Models;
 public class AppointmentModel
 {
     public int Id { get; set; }
-    public int PatientId { get; set; }
     public string PatientName { get; set; } = "";
-    public int DoctorId { get; set; }
     public string DoctorName { get; set; } = "";
-    public string SpecialtyName {get;set;} = "";
     public DateTime AppointmentTime { get; set; }
     public string? Reason { get; set; }
     public string? Notes { get; set; }
-    public string? Status { get; set; }
+    public AppointmentStatus Status { get; set; }
     public DateTime? CheckInTime { get; set; }
     public DateTime? CompleteAt { get; set; }
     public string? CancelReason { get; set; }
     public DateTime CreatedAt { get; set; }
 }
+
+public enum AppointmentStatus
+{
+    Waiting,
+    Confirmed,
+    InProgress,
+    Completed,
+    Cancelled
+}
+
 
 
 public class CreateAppointmentModel

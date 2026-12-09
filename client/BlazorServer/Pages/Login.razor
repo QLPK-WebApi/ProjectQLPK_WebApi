@@ -64,7 +64,10 @@
     {
         _loading = true;
         _error = null;
-        try{
+        try
+        {
+            Console.WriteLine("[LOGIN] bắt đầu gọi API...");
+
             var result = await AuthApi.LoginAsync(_model);
             await AuthState.LoginAsync(result.Token);
             Nav.NavigateTo(string.IsNullOrWhiteSpace(ReturnUrl) ? "/" : ReturnUrl);

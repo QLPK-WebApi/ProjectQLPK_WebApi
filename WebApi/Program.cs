@@ -95,8 +95,36 @@ builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();
 builder.Services.AddScoped<IDoctorService,DoctorService>();
 
 builder.Services.AddScoped<ISpecialtyRepository,SpecialtyRepository>();
+builder.Services.AddScoped<ISpecialtyService,SpecialtyService>();
+
 builder.Services.AddScoped<IRoleRepository,RoleRepository>();
 builder.Services.AddScoped<IUnitOfWork,UnitOfWork>();
+
+builder.Services.AddScoped<IServiceRepository,ServiceRepository>();
+builder.Services.AddScoped<IService,Service>();
+
+builder.Services.AddScoped<IMedicineRepository,MedicineRepository>();
+builder.Services.AddScoped<IMedicineService,MedicineService>();
+
+builder.Services.AddScoped<IInvoiceRepository,InvoiceRepository>();
+builder.Services.AddScoped<IInvoiceService,InvoiceService>();
+
+builder.Services.AddScoped<IReportRepository,ReportRepository>();
+builder.Services.AddScoped<IReportService,ReportService>();
+
+builder.Services.AddScoped<IPatientRepository,PatientRepository>();
+builder.Services.AddScoped<IPatientService,PatientService>();
+
+
+builder.Services.AddScoped<IServiceOrderRepository,ServiceOrderRepository>();
+builder.Services.AddScoped<IServiceOrderService,ServiceOrderService>();
+
+
+builder.Services.AddScoped<IServiceResult, ServiceResultService>();
+builder.Services.AddScoped<IServiceResultRepository,ServiceResultRepository>();
+
+builder.Services.AddScoped<IPrescriptionService,PrescriptionService>();
+builder.Services.AddScoped<IPrescriptionRepository,PrecriptionRepository>();
 
 
 // DI Jwt
@@ -112,10 +140,7 @@ builder.Services.AddDbContext<QlpkDbContext>(options =>
 
 });
 
-// builder.Services.AddDbContext<QlbhContext>(options =>
-// {
-//     options.UseSqlServer(builder.Configuration.GetConnectionString("Connection"));
-// });
+
 
 // Add Controllers
 builder.Services.AddControllers();

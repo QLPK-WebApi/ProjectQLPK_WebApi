@@ -1,10 +1,15 @@
 using BlazorServer.Models;
 using BlazorServer.Services;
+using Microsoft.AspNetCore.Components;
 
 namespace BlazorServer.Pages.Doctor;
 
 public partial class Examination
 {
+    [Inject] PatientApiClient PatientApi {get;set;} = default!;
+    [Inject] MedicalRecordApiClient MedicalRecordApi {get;set;} = default!;
+
+
     private PatientModel? SelectedPatient;
 
     private List<MedicalRecordModel> MedicalRecords = new();
@@ -31,7 +36,6 @@ public partial class Examination
 
             SelectedPatient = await PatientApi.GetByIdAsync(id);
 
-            MedicalRecords = await MedicalRecordApi.GetByPatientIdAsync(id);
         }
         catch (ApiException ex) { _error = ex.Message; }
         catch { _error = "Không kết nối được tới API."; }

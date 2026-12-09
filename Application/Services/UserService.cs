@@ -32,7 +32,7 @@ public class UserService : IUserService
         var roleExisted = await _roleRepo.GetByCodeAsync(dto.RoleCode, ct);
 
         if (roleExisted == null)
-            throw new AppException("Role không tồn tại.");
+            throw new AppException($"Role '{dto.RoleCode}' không tồn tại.");
 
 
         var user = new User

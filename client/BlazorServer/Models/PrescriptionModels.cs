@@ -30,3 +30,20 @@ public class PrescriptionDetailModel
     public string Instruction {get;set;} = "";
 
 }
+
+public class CreatePrescriptionModel
+{
+    public int PatientId {get;set;}
+
+    public List<int> MedicineIds {get;set;} = new();
+
+    public DateTime CreatedAt {get;set;}
+}
+
+
+public class SavePrescriptionModel
+{
+    public int MedicalRecordId {get;set;}
+
+    public List<PrescriptionDetailModel> Medicines {get; set;} = new();
+}

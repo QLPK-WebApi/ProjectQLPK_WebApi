@@ -1,18 +1,15 @@
-
-namespace App_QLPK.WebApi.Controllers;
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using App_QLPK.Application.DTO.Appointments;
 using App_QLPK.Application.Interfaces.Services;
-using App_QLPK.Application.Services;
 using App_QLPK.Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 //using WebApi.Models;
 
+namespace App_QLPK.WebApi.Controllers;
 
 
 [ApiController]
@@ -69,6 +66,7 @@ public class AppointmentsController : ControllerBase
 
 
     [HttpPut("{id:int}/status")]
+    [Authorize(Roles = "Doctor, Recetionist")]
     public async Task<IActionResult> ChangeStatus(int id, [FromBody] UpdateAppointmentStatusDTO dto, CancellationToken ct)
     {
         var updated = await _service.ChangeStatusAsync(id, dto, ct);
@@ -82,5 +80,32 @@ public class AppointmentsController : ControllerBase
     {
         await _service.DeleteAsync(id, ct);
         return Ok(new { message = "Đã hủy lịch hẹn." });
+    }
+
+
+    [HttpGet("by-date")]
+    [Authorize(Roles = "Admin, Doctor, Receptionist")]
+    public async Task<IActionResult> GetByDate([FromQuery] DateTime? date, CancellationToken ct)
+    {
+        var result = await _service.GetByDateAsync(date.Value, ct);
+
+        return Ok(new {message = "Lấy lịch hẹn thành công.", data = result});
+    }
+
+    [HttpPut("{id:int}/accept")]
+    [Authorize(Roles = "Doctor, Receptionist")]
+    public async Task<IActionResult> Accept(int id,[FromBody] UpdateAppointmentStatusDTO dto, CancellationToken ct)
+    {
+        var result = await _service.ChangeStatusAsync(id, dto, ct);
+
+        return Ok(new {message = "Tiếp nhận lịch hẹn thành công."});
+    }
+
+    [HttpPut("{id:int}/complete")]
+    [Authorize(Roles = "Doctor")]
+    public async Task<IActionResult> Complete(int id, [FromBody] UpdateAppointmentStatusDTO dto, CancellationToken ct)
+    {
+        var result = await _service.ChangeStatusAsync(id, dto, ct);
+        return Ok(new {message = "Lịch hẹn hoàn tất"});
     }
 }

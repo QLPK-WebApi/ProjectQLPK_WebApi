@@ -33,10 +33,10 @@
                     <MudTextField T="string" @bind-Value="_model.Phone" Label="Phone" Variant="Variant.Outlined"/>
                     <ValidationMessage For="() => _model.Phone" />
 
-                    <MudSelect T="string" @bind-Value="_model.RoleName" Label="RoleName" Variant="Variant.Outlined" Margin="Margin.Dense">
-                        <MudSelectItem Value="@("Quản trị viên")">Quản trị viên</MudSelectItem>
-                        <MudSelectItem Value="@("Bác sĩ")">Bác sĩ</MudSelectItem>
-                        <MudSelectItem Value="@("Lễ tân")">Lễ tân</MudSelectItem>
+                    <MudSelect T="string" @bind-Value="_model.RoleCode" Label="RoleName" Variant="Variant.Outlined" Margin="Margin.Dense">
+                        <MudSelectItem Value="@("Admin")">Quản trị viên</MudSelectItem>
+                        <MudSelectItem Value="@("Doctor")">Bác sĩ</MudSelectItem>
+                        <MudSelectItem Value="@("Receptionist")">Lễ tân</MudSelectItem>
                     </MudSelect>
                 </MudStack>
             </MudStack>

@@ -62,6 +62,8 @@ public class AppointmentApiClient
         return body!.Data!;
     }
 
+    
+
 
 
     public async Task ChangeStatusAsync(int id, string status, string? cancelReason, CancellationToken ct = default)
@@ -89,6 +91,8 @@ public class AppointmentApiClient
 
     public async Task<List<AppointmentModel>> GetAppointmentAsync(CancellationToken ct = default)
     {
+        AttachAuthHeader();
+
         var result = await _http.GetAsync($"api/appointments", ct);
 
         if (!result.IsSuccessStatusCode)
@@ -99,6 +103,70 @@ public class AppointmentApiClient
         var res = await result.Content.ReadFromJsonAsync<ApiResponse<List<AppointmentModel>>>(cancellationToken: ct);
 
         return res!.Data!;
+    }
+
+
+
+    public async Task<List<AppointmentModel>> GetByDateAsync(DateTime date, CancellationToken ct = default)
+    {
+        AttachAuthHeader();
+        var appointment = await _http.GetAsync($"api/appointments/by-date?date={date:yyyy-MM-dd}");
+
+        if (!appointment.IsSuccessStatusCode)
+            throw new ApiException(await AuthApiClient.ReadMessageAsync(appointment, ct));
+
+        var res = await appointment.Content.ReadFromJsonAsync<ApiResponse<List<AppointmentModel>>>(cancellationToken: ct);
+
+        return res.Data ?? new List<AppointmentModel>();
+
+    }
+
+    public async Task<bool> AcceptAsync(int id, CancellationToken ct = default)
+    {
+        var res = await _http.PutAsync($"api/appointments/{id}/accept", null, ct);
+
+        if (!res.IsSuccessStatusCode)
+            throw new ApiException(await AuthApiClient.ReadMessageAsync(res, ct));
+        
+        return true;
+    }
+    
+    
+    public async Task<bool> CompleteAsync(int id, CancellationToken ct = default)
+    {
+        var res = await _http.PutAsync($"api/appointments/{id}/complete", null, ct);
+
+        if (!res.IsSuccessStatusCode)
+            throw new ApiException(await AuthApiClient.ReadMessageAsync(res, ct));
+        
+        return true;
+    }
+    
+    
+    public async Task<bool> CancelAsync(int id, CancellationToken ct = default)
+    {
+        var res = await _http.DeleteAsync($"api/appointments/{id}", ct);
+
+        if (!res.IsSuccessStatusCode)
+            throw new ApiException(await AuthApiClient.ReadMessageAsync(res, ct));
+        
+        return true;
+    }
+
+
+    // Hiển thị khung giờ trống cho bệnh nhân đang Login
+    public async Task<List<AvailableSlotModel>> GetAvailableSlotsAsync(int doctorId, DateTime date, CancellationToken ct = default)
+    {
+        var url = $"api/appointments/available-slots?doctorId={doctorId}&date={date:yyyy-MM-dd}";
+
+        var res = await _http.GetAsync(url, ct);
+
+        if (!res.IsSuccessStatusCode)
+            throw new ApiException(await AuthApiClient.ReadMessageAsync(res, ct));
+
+        var result = await res.Content.ReadFromJsonAsync<ApiResponse<List<AvailableSlotModel>>>(cancellationToken: ct);
+
+        return result?.Data ?? new List<AvailableSlotModel>();
     }
 
 }
