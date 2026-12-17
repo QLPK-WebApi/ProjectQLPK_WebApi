@@ -126,6 +126,8 @@ builder.Services.AddScoped<IServiceResultRepository,ServiceResultRepository>();
 builder.Services.AddScoped<IPrescriptionService,PrescriptionService>();
 builder.Services.AddScoped<IPrescriptionRepository,PrecriptionRepository>();
 
+builder.Services.AddScoped<IMedicalRecordRepository,MedicalRecordRepository>();
+builder.Services.AddScoped<IMedicalRecordService,MedicalRecordService>();
 
 // DI Jwt
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();

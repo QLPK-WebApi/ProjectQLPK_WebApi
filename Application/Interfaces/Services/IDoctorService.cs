@@ -8,5 +8,7 @@ public interface IDoctorService
 
     Task<List<DoctorDTO>>GetAllAsync(CancellationToken ct = default);
 
+    Task<List<DoctorDTO>> GetBySpecialtyAsync(int SpecialtyId, CancellationToken ct = default);
+
     
 }

@@ -13,12 +13,14 @@ public class AuthService : IAuthService
 {
     private readonly IPasswordHasher _hasher;
     private readonly IUserRepository _userRepo;
+    private readonly IPatientRepository _patientRepo;
     private readonly IRoleRepository _roleRepo;
     private readonly IJwtTokenService _jwt;
 
-    public AuthService(IUserRepository userRepo,IRoleRepository roleRepo, IPasswordHasher hasher, IJwtTokenService jwt)
+    public AuthService(IUserRepository userRepo,IPatientRepository patientRepo, IRoleRepository roleRepo, IPasswordHasher hasher, IJwtTokenService jwt)
     {
         _userRepo = userRepo;
+        _patientRepo = patientRepo;
         _roleRepo = roleRepo;
         _hasher = hasher;
         _jwt = jwt;
@@ -88,7 +90,17 @@ public async Task<LoginResponse> LoginAsync(LoginRequest request, CancellationTo
         };
 
 
+        var patient  = new Patient
+        {
+            User = user,
+            DateOfBirth = request.DateOfBirth,
+            CreatedAt = DateTime.UtcNow
+        };
+
+
         await _userRepo.AddAsync(user, ct);
+        await _patientRepo.AddAsync(patient, ct);
+
         await _userRepo.SaveChangedAsync(ct);
         
 

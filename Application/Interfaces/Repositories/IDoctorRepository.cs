@@ -6,7 +6,7 @@ public interface IDoctorRepository : IRepository<Doctor>
 {
     Task<User?> GetByUsernameAsync(string username, CancellationToken ct = default);
 
-    Task<List<Doctor>> GetAllWithDetailsAsync(CancellationToken ct = default);
+    IQueryable<Doctor> GetAllWithDetails();
 
-    
+    Task<List<Doctor>> GetBySpecialtyAsync(int SpecialtyId, CancellationToken ct = default);
 }

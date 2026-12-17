@@ -50,8 +50,11 @@
 
         </MudTabs>
 
-        <MudButton Variant="Variant.Filled" Color="Color.Warning" StartIcon="@Icons.Material.Filled.Add"
-        OnClick="OpenCreate">
+        <MudButton Variant="Variant.Filled" 
+                Color="Color.Warning" 
+                StartIcon="@Icons.Material.Filled.Add"
+                Disabled="@(ActiveTabIndex == 1)"
+                OnClick="OpenCreate">
             Thêm mới
 
         </MudButton>
@@ -68,7 +71,7 @@
 
 
 
-    <MudStack Row="true" Spacing="2" Style="max-width: 400px;">
+    @* <MudStack Row="true" Spacing="2" Style="max-width: 400px;">
 
         <MudTextField T="string"
                     @bind-Value="_keyword"
@@ -88,7 +91,7 @@
         </MudButton>
         
 
-    </MudStack>
+    </MudStack> *@
 
 
 

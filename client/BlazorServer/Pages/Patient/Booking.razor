@@ -62,14 +62,14 @@
 
 
             <!-- Bác sĩ -->
-            <MudSelect T="int?" Label="Bác sĩ" Variant="Variant.Outlined" Margin="Margin.Dense" FullWidth="true"
+            <MudSelect T="string" Label="Bác sĩ" Variant="Variant.Outlined" Margin="Margin.Dense" FullWidth="true"
                         Class="mb-3" 
                         Value="selectedDoctor" ValueChanged="OnDoctorChanged"
                         Disabled="@(selectedSpecialty == null || _loading )">
                         
                 @foreach (var doctor in _doctors)
                 {
-                    <MudSelectItem T="int?" Value="@((int?)doctor.Id)">
+                    <MudSelectItem T="string" Value="@doctor.Name">
                         @doctor.Name
                     </MudSelectItem>
                 }
@@ -91,21 +91,23 @@
 
             <!-- Khung giờ trống -->
             <MudText Typo="Typo.body2" Class="mb-2">
-                Khung giờ trống
+
+
+                <MudStack Row="true" Spacing="1" Class="mb-3">
+                
+                    @foreach (var slot in _slot)
+                    {
+                        <MudChip T="string" Color="@(selectedTime == slot.Time ? Color.Dark : Color.Default)"
+                                 Variant="@(selectedTime == slot.Time ? Variant.Filled : Variant.Outlined)"
+                                 OnClick="@(() => selectedTime = slot.Time)">
+                            @slot.Time
+                        </MudChip>
+                    }
+
+                </MudStack>
             </MudText>
 
-            <MudStack Row="true" Spacing="1" Class="mb-3">
-                
-                @foreach (var slot in _slot)
-                {
-                    <MudChip T="string" Color="@(selectedTime == slot.Time ? Color.Dark : Color.Default)"
-                             Variant="@(selectedTime == slot.Time ? Variant.Filled : Variant.Outlined)"
-                             OnClick="@(() => selectedTime = slot.Time)">
-                        @slot.Time
-                    </MudChip>
-                }           
-
-            </MudStack>
+            
 
             <MudTextField T="string"
                         Label="Lý do khám"
@@ -144,9 +146,9 @@
                 }
                 else
                 {
-                    <MudAlert Severity="Severity.Info" Class="mt-2">
+                    <MudText Typo="Typo.button" Class="mt-2">
                         Xác nhận đặt lịch
-                    </MudAlert>
+                    </MudText>
                 }
                 
 

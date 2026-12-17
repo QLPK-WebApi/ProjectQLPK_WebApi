@@ -5,6 +5,7 @@ using App_QLPK.Application.Interfaces.Repositories;
 using App_QLPK.Application.Interfaces.Services;
 using App_QLPK.Application.Mapping;
 using App_QLPK.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace App_QLPK.Application.Services;
 
@@ -37,10 +38,8 @@ public class DoctorService : IDoctorService
 
     public async Task<DoctorDTO> CreateAsync(CreateDoctorDTO dto, CancellationToken ct = default)
     {
-        await _unitOfWork.BeginTransactionAsync(ct);
-
-        try
-        {   // check username
+        
+           // check username
             var existed = await _doctorRepo.GetByUsernameAsync(dto.FullName, ct);
 
             if (existed != null)
@@ -68,8 +67,9 @@ public class DoctorService : IDoctorService
                 IsActive = true,
                 CreatedAt = dto.CreatedAt,
             };
-            await _userRepo.AddAsync(user, ct);
-            await _unitOfWork.SaveChangesAsync(ct);
+            await _userRepo.AddAsync(user, ct); // Add User
+
+
 
             // Add Specialty
             var specialties = new List<Specialty>();
@@ -92,14 +92,12 @@ public class DoctorService : IDoctorService
                         Description = dto.SpecialtyDescription,
                         CreatedAt = DateTime.UtcNow,
                     };
+
                     await _specialtyRepo.AddAsync(newSpec, ct); // Add vào database
 
                     specialties.Add(newSpec); // Add vào List<Specialty>()
                 }
             }
-
-            await _unitOfWork.SaveChangesAsync(ct);
-
 
             // Tạo Doctor
             var doctor = new Doctor
@@ -111,48 +109,54 @@ public class DoctorService : IDoctorService
                 CreatedAt = dto.CreatedAt,
                 DoctorSpecialties = specialties.Select(s => new DoctorSpecialty
                 {
-                    SpecialtyId = s.Id
+                    Specialty = s
                 }).ToList()
             };
+
 
             await _doctorRepo.AddAsync(doctor, ct);
             await _unitOfWork.SaveChangesAsync(ct);
 
 
-
-            await _unitOfWork.CommitAsync(ct);
-
             return doctor.ToDto();
-        }
-        catch (AppException ex)
-        {
-            Console.WriteLine(ex.Message);
-            Console.WriteLine(ex.InnerException?.Message);
-
-            await _unitOfWork.RollbackAsync(ct);
-                throw;
-        }
+            
         
     }
 
     public async Task<List<DoctorDTO>> GetAllAsync(CancellationToken ct = default)
     {
-        var doctors = await _doctorRepo.GetAllWithDetailsAsync(ct);
+        var doctors = await _doctorRepo.GetAllWithDetails()
+                        .Select(d => new DoctorDTO
+                        {
+                            Id = d.Id,
+                            Name = d.User.FullName ?? string.Empty,
+                            Phone = d.User.Phone,
 
-        var result = doctors.Select(d => new DoctorDTO
-        {
-            Id = d.Id,
-            Name = d.User?.FullName ?? string.Empty,
-            Phone = d.User?.Phone,
-
-            Specialties = d.DoctorSpecialties
+                            Specialties = d.DoctorSpecialties
                             .Where(ds => ds.Specialty != null)
                             .Select(ds => ds.Specialty.Name)
                             .ToList()
-        }).ToList();          
+                        }).ToListAsync(ct);
 
-        return result;
+                
+
+        return doctors;
     }
 
-   
+    public async Task<List<DoctorDTO>> GetBySpecialtyAsync(int SpecialtyId, CancellationToken ct = default)
+    {
+        if (SpecialtyId <= 0)
+            throw new AppException("Chuyên khoa không hợp lệ.");
+        
+        var doctors = await _doctorRepo.GetBySpecialtyAsync(SpecialtyId, ct);
+
+        return doctors.Select(d => new DoctorDTO
+        {
+            Id = d.Id,
+            Name = d.User.FullName,
+            Phone = d.User.Phone,
+            Specialties = d.DoctorSpecialties.Select(ds => ds.Specialty.Name)
+            .ToList()
+        }).ToList();
+    }
 }

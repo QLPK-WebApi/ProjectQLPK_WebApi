@@ -20,6 +20,8 @@ public class RegisterRequest
 
     public string? Address { get; set; }
 
+    public DateTime DateOfBirth {get;set;}
+
     public string Password { get; set; } = "";
 
 }

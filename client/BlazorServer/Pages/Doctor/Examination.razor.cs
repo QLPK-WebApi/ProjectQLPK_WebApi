@@ -9,6 +9,9 @@ public partial class Examination
     [Inject] PatientApiClient PatientApi {get;set;} = default!;
     [Inject] MedicalRecordApiClient MedicalRecordApi {get;set;} = default!;
 
+    [Parameter]
+    public int PatientId {get;set;}
+
 
     private PatientModel? SelectedPatient;
 
@@ -24,7 +27,7 @@ public partial class Examination
     private string? _error;
     private bool _saving;
     protected override Task OnInitializedAsync()
-            => LoadAsync(1);
+            => LoadAsync(PatientId);
 
 
     private async Task LoadAsync(int id)
@@ -36,9 +39,13 @@ public partial class Examination
 
             SelectedPatient = await PatientApi.GetByIdAsync(id);
 
+
+            MedicalRecords = await MedicalRecordApi.GetByPatientIdAsync(SelectedPatient.Id);
+
         }
         catch (ApiException ex) { _error = ex.Message; }
-        catch { _error = "Không kết nối được tới API."; }
+
+        catch(Exception ex) { _error = "Lỗi hệ thống:" + ex.Message; }
 
         finally { _loading = false; }
 

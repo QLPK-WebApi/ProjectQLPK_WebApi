@@ -3,6 +3,7 @@ using App_QLPK.Application.DTO;
 using App_QLPK.Application.Interfaces.Repositories;
 using App_QLPK.Application.Interfaces.Services;
 using App_QLPK.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace App_QLPK.Application.Services;
 
@@ -16,19 +17,17 @@ public class MedicineService : IMedicineService
 
     public async Task<List<MedicineDTO>> GetAllAsync(CancellationToken ct = default)
     {
-        var medicines = await _medicineRepo.GetAllAsync(ct);
-
-        var result = medicines.Select(m => new MedicineDTO
-        {
-            Id = m.Id,
-            MedicineName = m.Name,
-            MedicineCode = m.Code,
-            Price = m.Price,
-            Description = m.Description,
-            Stock = m.Stock,
-        }).ToList();
-
-        return result;
+        var medicines = await _medicineRepo.GetAll()
+                            .Select(m => new MedicineDTO
+                            {
+                                Id = m.Id,
+                                MedicineName = m.Name,
+                                MedicineCode = m.Code,
+                                Price = m.Price,
+                                Description = m.Description,
+                                Stock = m.Stock,
+                            }).ToListAsync(ct);
+        return medicines;
     }
 
     public async Task<MedicineDTO> CreateAsync(CreateMedicineDTO dto, CancellationToken ct = default)

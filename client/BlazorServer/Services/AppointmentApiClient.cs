@@ -155,9 +155,9 @@ public class AppointmentApiClient
 
 
     // Hiển thị khung giờ trống cho bệnh nhân đang Login
-    public async Task<List<AvailableSlotModel>> GetAvailableSlotsAsync(int doctorId, DateTime date, CancellationToken ct = default)
+    public async Task<List<AvailableSlotModel>> GetAvailableSlotsAsync(string doctorName, DateTime date, CancellationToken ct = default)
     {
-        var url = $"api/appointments/available-slots?doctorId={doctorId}&date={date:yyyy-MM-dd}";
+        var url = $"api/appointments/available-slots?doctorId={doctorName}&date={date:yyyy-MM-dd}";
 
         var res = await _http.GetAsync(url, ct);
 

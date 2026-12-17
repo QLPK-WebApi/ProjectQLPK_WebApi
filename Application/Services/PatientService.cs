@@ -54,15 +54,16 @@ public class PatientService : IPatientService
     {
         var patient = await _patientRepo.GetProfileByIdAsync(patientId, ct);
 
-        if (patient == null)
+        if (patient is null)
             throw new AppException("Không tìm thấy hồ sơ bệnh nhân.");
         
         var result = new PatientProfileDTO
         {
             PatientId = patient.Id,
             FullName = patient.User.FullName,
+            Gender = patient.Gender,
             DayOfBirth = patient.DateOfBirth,
-            Phone = patient.User.Phone,
+            Phone = patient.User.Phone ?? string.Empty,
             Email = patient.User.Email,
             Address = patient.User.Address
         };

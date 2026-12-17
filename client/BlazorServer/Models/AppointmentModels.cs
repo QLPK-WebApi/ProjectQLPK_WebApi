@@ -29,14 +29,12 @@ public enum AppointmentStatus
 
 public class CreateAppointmentModel
 {
-    [Required]
-    [Range(1, int.MaxValue, ErrorMessage = "PatientId phải > 0")]
-    public int PatientId { get; set; }
+    [Required(ErrorMessage = "Tên bệnh nhân không được để trống")]
+    public string PatientName { get; set; } = string.Empty;
 
 
-    [Required]
-    [Range(1, int.MaxValue, ErrorMessage = "DoctorId phải > 0")]
-    public int DoctorId { get; set; }
+    [Required(ErrorMessage = "Tên bác sĩ không được để trống.")]
+    public string DoctorName { get; set; } = string.Empty;
 
     [Required]
     public DateTime AppointmentTime { get; set; } = DateTime.Now;
@@ -51,7 +49,7 @@ public class CreateAppointmentModel
 
 public class AvailableSlotModel // Khung giờ trống
 {
-    public string Time {get;set;} = "";
+    public string Time {get;set;} = string.Empty;
     public bool IsAvailabel {get;set;}
     
 }

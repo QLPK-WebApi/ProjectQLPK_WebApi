@@ -51,7 +51,7 @@ public class AppointmentsController : ControllerBase
     {
         var created = await _service.CreateAsync(dto, ct);
         return CreatedAtAction(nameof(GetById), new { id = created.Id },
-            new { message = "Tạo lịch hẹn thành công", data = created });
+            new { message = "Đặt lịch hẹn thành công", data = created });
     }
 
 

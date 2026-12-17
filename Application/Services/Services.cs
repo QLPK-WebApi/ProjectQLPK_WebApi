@@ -2,6 +2,7 @@ using App_QLPK.Application.Common;
 using App_QLPK.Application.DTO;
 using App_QLPK.Application.Interfaces;
 using App_QLPK.Application.Interfaces.Repositories;
+using Microsoft.EntityFrameworkCore;
 
 namespace App_QLPK.Application.Services;
 
@@ -14,18 +15,16 @@ public class Service : IService
 
     public async Task<List<ServiceDTO>> GetAllAsync(CancellationToken ct = default)
     {
-        var services = await _serviceRepo.GetAllAsync(ct);
-
-        var result = services.Select(s => new ServiceDTO
-        {
-            Id = s.Id,
-            ServiceName = s.Name,
-            ServiceCode = s.Code,
-            Description = s.Description,
-            Price = s.Price,
-        }).ToList();
-
-        return result;
+        var services = await _serviceRepo.GetAll()
+                            .Select(s => new ServiceDTO
+                            {
+                                Id = s.Id,
+                                ServiceName = s.Name,
+                                ServiceCode = s.Code,
+                                Description = s.Description,
+                                Price = s.Price
+                            }).ToListAsync(ct);
+        return services;
     }
 
     public async Task<ServiceDTO> CreateAsync(CreateServiceDTO dto, CancellationToken ct = default)

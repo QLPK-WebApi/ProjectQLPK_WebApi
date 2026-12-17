@@ -36,7 +36,6 @@ public class RegisterModel
     public string Phone { get; set; } = "";
     public DateTime? DateOfBirth { get; set; }
     public string Password { get; set; } = "";
-    // public string OTP { get; set; } = "";
 }
 
 
@@ -46,7 +45,7 @@ public class PatientProfileModel
     public string PatientCode { get; set; } = "";
     public string FullName { get; set; } = "";
     public string Gender { get; set; } = "";
-    public DateTime DayOfBirth { get; set; }
+    public DateTime DateOfBirth { get; set; }
     
     public string Address { get; set; } = "";
     public string Email { get; set; } = "";

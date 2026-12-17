@@ -57,21 +57,9 @@
                                           Variant="Variant.Outlined" Margin="Margin.Dense" InputType=@(_showPassword? InputType.Text:
                                           InputType.Password) Adornment="Adornment.End"
                                           AdornmentIcon="@(_showPassword ? Icons.Material.Filled.VisibilityOff : Icons.Material.Filled.Visibility)"
-                                          OnAdornmentClick="TogglePassword" Required="true" FullWidth="true" />
+                                          OnAdornmentClick="TogglePassword"  FullWidth="true" />
 
-                            <!-- OTP -->
-                            @* <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
-
-                                <MudTextField T="string" Label="Mã xác thực OTP" @bind-Value="Register.OTP"
-                                              Placeholder="6 chữ số" Variant="Variant.Outlined" Margin="Margin.Dense"
-                                              FullWidth="true" />
-
-                                <MudButton Variant="Variant.Outlined" Color="Color.Default"
-                                           Style="height:40px; min-width:100px;" Class="mt-1" OnClick="SendOTP">
-                                    Gửi OTP
-                                </MudButton>
-
-                            </MudStack> *@
+                            
 
                             <!-- Submit -->
                             <MudButton Variant="Variant.Filled" Color="Color.Dark" FullWidth="true" Size="Size.Large"
@@ -85,9 +73,9 @@
                     <MudTabPanel Text="Đăng nhập">
                         <MudStack Spacing="3">
 
-                            <MudTextField T="string" Label="Username" Placeholder="nguyenvana"
+                            <MudTextField T="string" Label="Username" Placeholder="nguyen van a"
                                           @bind-Value="_Login.Username" Variant="Variant.Outlined" Margin="Margin.Dense"
-                                          InputType="InputType.Telephone" FullWidth="true" />
+                                        FullWidth="true" />
 
                             <MudTextField T="string" Label="Mật khẩu" @bind-Value="_Login.Password" Placeholder="••••••••"
                                           Variant="Variant.Outlined" Margin="Margin.Dense" InputType=@(_showPassword? InputType.Text:
@@ -108,12 +96,7 @@
 
 
 
-                @* @if (!string.IsNullOrWhiteSpace(Message))
-                {
-                    <MudAlert Severity="@MessageSeverity" Class="mb-4" ShowCloseIcon="true" CloseIconClicked="ClearMessage">
-                        @Message
-                    </MudAlert>
-                } *@
+                
             }
             else
             {
@@ -133,7 +116,7 @@
                             </MudText>
 
                             <MudText Typo="Typo.body2" Color="Color.Secondary">
-                                @Profile.PatientCode · @Profile.Gender · @Profile.DayOfBirth
+                                @Profile.Gender · @Profile.DateOfBirth
                             </MudText>
                         </MudStack>
 

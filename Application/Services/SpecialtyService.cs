@@ -3,6 +3,7 @@ using App_QLPK.Application.DTO;
 using App_QLPK.Application.Interfaces;
 using App_QLPK.Application.Interfaces.Services;
 using App_QLPK.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace App_QLPK.Application.Services;
 
@@ -18,16 +19,16 @@ public class SpecialtyService : ISpecialtyService
 
     public async Task<List<SpecialtyDTO>> GetAllAsync(CancellationToken ct = default)
     {
-        var specialties = await _specialtyRepo.GetAllAsync(ct);
+        var specialties = await _specialtyRepo.GetAll()
+                            .Select(sp => new SpecialtyDTO
+                            {
+                                Id = sp.Id,
+                                Name = sp.Name,
+                                Description = sp.Description
+                            }).ToListAsync();
+        return specialties;
+                            
 
-        var result = specialties.Select(s => new SpecialtyDTO
-        {
-            Id = s.Id,
-            Name = s.Name,
-            Description = s.Description
-        }).ToList();
-
-        return result;
     }
 
     public async Task<SpecialtyDTO> GetByIdAsync(int id, CancellationToken ct = default)

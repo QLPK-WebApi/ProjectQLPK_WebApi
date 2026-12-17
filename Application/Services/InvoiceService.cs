@@ -4,6 +4,7 @@ using App_QLPK.Application.DTO;
 using App_QLPK.Application.Interfaces.Repositories;
 using App_QLPK.Application.Interfaces.Services;
 using App_QLPK.Domain.Enums;
+using Microsoft.EntityFrameworkCore;
 
 namespace App_QLPK.Application.Services;
 
@@ -19,20 +20,19 @@ public class InvoiceService : IInvoiceService
 
     public async Task<List<InvoiceDTO>> GetAllAsync(CancellationToken ct = default)
     {
-        var invoices = await _invoiceRepo.GetAllAsync(ct);
+        var invoices = await _invoiceRepo.GetAll()
+                        .Select(i => new InvoiceDTO
+                        {
+                            Id = i.Id,
+                            InvoiceNumber = i.InvoiceNumber,
+                            PatientId = i.PatientId,
+                            AppointmentId = i.AppointmentId,
+                            TotalPrice = i.TotalPrice,
+                            Status = i.Status,
+                            CreatedAt = i.CreatedAt
+                        }).ToListAsync(ct);
 
-        var result = invoices.Select(i => new InvoiceDTO
-        {
-            Id = i.Id,
-            InvoiceNumber = i.InvoiceNumber,
-            PatientId = i.PatientId,
-            AppointmentId = i.AppointmentId,
-            TotalPrice = i.TotalPrice,
-            Status = i.Status,
-            CreatedAt = i.CreatedAt
-        }).ToList();
-
-        return result;
+        return invoices;
     }
 
     public async Task<InvoiceDetailDTO> GetInvoiceDetailAsync(int id, CancellationToken ct = default)

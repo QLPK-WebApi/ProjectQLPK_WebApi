@@ -24,16 +24,17 @@
 
             <MudStack Spacing="2">
                 <MudStack>
-                    <MudNumericField T="int" @bind-Value="_model.PatientId" 
-                        Label="Mã bệnh nhân"
-                        Variant="Variant.Outlined" Min="0" />
-                    <ValidationMessage For="() => _model.PatientId" />
+                    <MudTextField T="string" @bind-Value="_model.PatientName" 
+                        Label="Tên bệnh nhân"
+                        Variant="Variant.Outlined" />
+                    <ValidationMessage For="() => _model.PatientName" />
                 </MudStack>
 
                 <MudStack>
-                    <MudNumericField T="int" @bind-Value="_model.AppointmentId" Label="Mã lịch khám" 
-                    Variant="Variant.Outlined" Min="0" />
-                    <ValidationMessage For="() => _model.AppointmentId" />
+                    <MudDatePicker 
+                        @bind-Value="_model.AppointmentTime" Label="Thời gian khám" 
+                        Variant="Variant.Outlined" />
+                        <ValidationMessage For="() => _model.AppointmentTime" />
                 </MudStack>
 
             </MudStack>

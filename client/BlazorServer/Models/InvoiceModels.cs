@@ -30,9 +30,20 @@ public class CreateInvoiceModel
     public int PatientId {get;set;}
 
 
+
+    [Required(ErrorMessage = "Vui lòng nhập tên bệnh nhân!")]
+    public string PatientName {get;set;} = string.Empty;
+
+    
+
     [Required]
     [Range(1, int.MaxValue, ErrorMessage = "AppointmentId phải > 0")]
     public int AppointmentId {get;set;}
+
+
+
+    [Required(ErrorMessage = "Vui lòng nhập thời gian khám bệnh!")]
+    public DateTime AppointmentTime {get;set;}
     
     
 }

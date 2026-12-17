@@ -50,15 +50,15 @@ public class DoctorApiClient
     }
 
 
-    public async Task<List<DoctorModel>> GetDoctorBySpecialtyAsync( CancellationToken ct = default)
+    public async Task<List<DoctorModel>> GetDoctorBySpecialtyAsync(int SpecialtyId, CancellationToken ct = default)
     {
-        var res = await _http.GetAsync($"api/doctors", ct);
+        var res = await _http.GetAsync($"api/doctors/by-specialty/{SpecialtyId}", ct);
 
         if (!res.IsSuccessStatusCode)
             throw new ApiException(await AuthApiClient.ReadMessageAsync(res, ct));
 
         var result = await res.Content.ReadFromJsonAsync<ApiResponse<List<DoctorModel>>>(cancellationToken: ct);
 
-        return result.Data ?? new List<DoctorModel>();
+        return result?.Data ?? throw new ApiException ("Không tìm thấy bác sĩ nào có chuyên khoa vừa chọn.");
     }
 }

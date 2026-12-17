@@ -17,14 +17,26 @@ public class DoctorRepository : RepositoryBase<Doctor>, IDoctorRepository
         return _context.Users.FirstOrDefaultAsync(u => u.FullName == name, ct);
     }
 
-    public async Task<List<Doctor>> GetAllWithDetailsAsync(CancellationToken ct = default)
+    public IQueryable<Doctor> GetAllWithDetails()
+    {
+        return  _context.Doctors
+                    .AsNoTracking()
+                    .Include(d => d.User)
+                    .Include(d => d.DoctorSpecialties)
+                        .ThenInclude(ds => ds.Specialty);
+                   
+    }
+
+    public async Task<List<Doctor>> GetBySpecialtyAsync(int SpecialtyId, CancellationToken ct = default)
     {
         return await _context.Doctors
                     .AsNoTracking()
+                    .Where(d => d.DoctorSpecialties.Any(ds => ds.SpecialtyId == SpecialtyId))
                     .Include(d => d.User)
                     .Include(d => d.DoctorSpecialties)
                         .ThenInclude(ds => ds.Specialty)
                     .ToListAsync(ct);
+
     }
 }
     

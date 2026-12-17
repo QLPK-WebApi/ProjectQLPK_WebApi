@@ -30,13 +30,6 @@
                               Margin="Margin.Dense" />
             }
             
-            @if ( Type == CatalogType.Doctor)
-            {
-                <MudAlert Severity="Severity.Warning"
-                        Variant="Variant.Outlined">
-                    Vui lòng không tạo tài khoản bác sĩ ở đây!
-                </MudAlert>
-            }
 
             @if (Type == CatalogType.Service)
             {
@@ -117,19 +110,6 @@
         MaxWidth = MaxWidth.Small,
         FullWidth = true
     };
-
-    @* private string GenerateCode()
-    {
-        string prefix = Type switch
-        {
-            CatalogType.Specialty => "CK",
-            CatalogType.Service => "DV",
-            CatalogType.Medicine => "TH",
-            _ => "BS"
-        };
-
-
-        return $"{prefix}_{Guid.NewGuid().ToString("N")[..8].ToUpper()}"; *@
 
         /*
         Tạo Guid ngẫu nhiên

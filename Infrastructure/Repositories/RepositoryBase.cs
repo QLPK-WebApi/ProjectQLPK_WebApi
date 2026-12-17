@@ -43,7 +43,10 @@ public class RepositoryBase<T> : IRepository<T> where T : BaseEntity
                         .ToListAsync(ct);
     }
 
-    
+    public IQueryable<T> GetAll()
+    {
+        return _dbSet.AsNoTracking();
+    }
 }
 
 

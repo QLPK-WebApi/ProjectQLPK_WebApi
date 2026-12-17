@@ -74,7 +74,9 @@ public class MedicalRecordApiClient
     // Lấy chi tiết lượt khám
     public async Task<MedicalVisit?> GetVisitDetailAsync(int id, CancellationToken ct = default)
     {
-        var res = await _http.GetAsync($"api/medical-record/visits/{id}");
+        AttachAuthHeader();
+
+        var res = await _http.GetAsync($"api/medical-record/visits/{id}", ct);
 
         if (!res.IsSuccessStatusCode)
             throw new ApiException(await AuthApiClient.ReadMessageAsync(res, ct));

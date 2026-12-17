@@ -18,22 +18,22 @@
 
             <MudStack Spacing="2">
                 <MudStack>
-                    <MudNumericField T="int" 
-                        @bind-Value="_model.PatientId" 
-                        Label="Mã bệnh nhân(PatientId)"
-                        Variant="Variant.Outlined" Min="0" 
+                    <MudTextField T="string" 
+                        @bind-Value="_model.PatientName" 
+                        Label="Tên bệnh nhân"
+                        Variant="Variant.Outlined"  
                     />
-                    <ValidationMessage For="() => _model.PatientId" />
+                    <ValidationMessage For="() => _model.PatientName" />
                 </MudStack>
 
                 <MudStack>
-                    <MudNumericField T="int" 
-                        @bind-Value="_model.DoctorId" 
-                        Label="Mã bác sĩ(DoctorId)"
+                    <MudTextField T="string" 
+                        @bind-Value="_model.DoctorName" 
+                        Label="Tên bác sĩ"
                         Variant="Variant.Outlined" 
-                        Min="0" 
+                        
                     />
-                    <ValidationMessage For="() => _model.DoctorId" />
+                    <ValidationMessage For="() => _model.DoctorName" />
                 </MudStack>
 
                 <MudTextField T="DateTime" 

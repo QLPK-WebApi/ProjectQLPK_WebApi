@@ -9,8 +9,14 @@ public class CreateAppointmentDTO
     [Required]
     public int PatientId { get; set; }
 
+
+    public string PatientName {get;set;} = null!;
+
     [Required]
     public int DoctorId { get; set; }
+
+    public string DoctorName {get;set;} = null!;
+
 
     [Required]
     public DateTime AppointmentTime { get; set; }

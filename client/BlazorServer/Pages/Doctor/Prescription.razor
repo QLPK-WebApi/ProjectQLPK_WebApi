@@ -26,10 +26,10 @@
         Đang tải...
     </MudText>
 }
-else if (!string.IsNullOrEmpty(_error))
+else if (SelectedPatient is null)
 {
-    <MudAlert Severity="Severity.Error">
-        @_error
+    <MudAlert Severity="Severity.Warning">
+        Không tìm thấy bệnh nhân
     </MudAlert>
 }
 else

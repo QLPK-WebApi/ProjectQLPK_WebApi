@@ -22,19 +22,13 @@
 </MudText>
 
 
-@if (!string.IsNullOrEmpty(_error))
-{
-    <MudAlert Severity="Severity.Error">
-        @_error
-    </MudAlert>
-}
-else if (_loading)
+@if (_loading)
 {
     <MudText>
         Đang tải....
     </MudText>
 }
-else if (SelectedPatient == null)
+else if (SelectedPatient is null)
 {
     <MudAlert Severity="Severity.Warning">
         Không tìm thấy bệnh nhân
@@ -155,7 +149,7 @@ else
                     OnClick="SaveExamination"
                     Disabled="@_saving">
                         @(_saving ? "Đang lưu..." : "Lưu bệnh án")
-                        Lưu bệnh án
+
                     </MudButton>
 
                 </MudStack>

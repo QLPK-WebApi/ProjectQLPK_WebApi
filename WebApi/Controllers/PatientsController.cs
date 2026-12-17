@@ -28,7 +28,7 @@ namespace WebApi.Controllers
 
 
         [HttpGet("profile")]
-        public async Task<IActionResult> Getprofile(int patientId, CancellationToken ct)
+        public async Task<IActionResult> GetProfile(int patientId, CancellationToken ct)
         {
             var res = await _service.GetProfileAsync(patientId, ct);
 

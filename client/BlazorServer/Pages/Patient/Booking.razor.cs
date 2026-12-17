@@ -12,11 +12,10 @@ public partial class Booking
     [Inject] private DoctorApiClient _doctorApi {get;set;} = default!;
     [Inject] private AppointmentApiClient _appointmentApi {get;set;} = default!;
 
-    [Parameter] 
-    public int PatientId {get;set;}
+    public string PatientName {get;set;} = string.Empty;
 
     private int? selectedSpecialty;
-    private int? selectedDoctor;
+    private string? selectedDoctor;
     private DateTime? selectedDate = DateTime.Today;
     private string? selectedTime;
 
@@ -38,9 +37,8 @@ public partial class Booking
 
     private bool CanBook =>
         selectedSpecialty.HasValue &&
-        selectedDoctor.HasValue  &&
-        selectedDate.HasValue &&
-        !string.IsNullOrEmpty(selectedTime);
+        !string.IsNullOrEmpty(selectedDoctor)  &&
+        selectedDate.HasValue;
 
 
     protected override async Task OnInitializedAsync()
@@ -64,6 +62,7 @@ public partial class Booking
 
     private async Task OnSpecialtyChanged (int? specialtyId)
     {
+        Console.WriteLine($@"ID chuyên khoa được chọn: {specialtyId}");
         selectedSpecialty = specialtyId;
 
         selectedDoctor = null;
@@ -80,7 +79,7 @@ public partial class Booking
 
         try
         {
-            _doctors = await _doctorApi.GetDoctorBySpecialtyAsync();
+            _doctors = await _doctorApi.GetDoctorBySpecialtyAsync(specialtyId.Value);
         }
         catch (ApiException ex) {_error = ex.Message;}
         catch {_error = "Không kết nối được tới API.";}
@@ -88,9 +87,9 @@ public partial class Booking
         finally {_loading = false;}
     }
 
-    private void OnDoctorChanged (int? doctorId)
+    private void OnDoctorChanged (string? doctorName)
     {
-        selectedDoctor = doctorId;
+        selectedDoctor = doctorName;
 
         selectedDate = null;
         selectedTime = null;
@@ -104,7 +103,7 @@ public partial class Booking
 
         _slot.Clear();
 
-        if (!selectedDoctor.HasValue || !date.HasValue)
+        if (!string.IsNullOrEmpty(selectedDoctor) || !date.HasValue)
             return;
         
         _loading = true;
@@ -112,7 +111,7 @@ public partial class Booking
 
         try
         {
-            _slot = await _appointmentApi.GetAvailableSlotsAsync(selectedDoctor.Value, date.Value);
+            _slot = await _appointmentApi.GetAvailableSlotsAsync(selectedDoctor ?? string.Empty, date.Value);
         }
         catch (ApiException ex) {_error = ex.Message;}
         catch {_error = "Không tải được khung giờ.";}
@@ -134,12 +133,12 @@ public partial class Booking
 
         try
         {
-            var appointmentTime = DateTime.Parse($"{selectedDate.Value:yyyy-MM-dd} {selectedTime}");
+            var appointmentTime = DateTime.Parse($"{selectedDate!.Value:yyyy-MM-dd} {selectedTime}");
 
             var request = new CreateAppointmentModel
             {
-                PatientId = PatientId,
-                DoctorId = selectedDoctor.Value,
+                PatientName = PatientName,
+                DoctorName = selectedDoctor ?? string.Empty,
                 AppointmentTime = appointmentTime,
                 Reason = reason,
                 Notes = notes

@@ -54,33 +54,10 @@ public partial class Account
         _showPassword = !_showPassword;
     }
 
-    // private async Task SendOTP()
-    // {
-    //     if (string.IsNullOrWhiteSpace(Register.Phone))
-    //     {
-    //         ShowMessage("Vui lòng nhập số điện thoại.", Severity.Warning);
-    //     }
-
-    //     try
-    //     {
-    //         _loading = true;
-
-    //         await authApi.SendOTPAsync(Register.Phone);
-
-    //         ShowMessage("Mã OTP được gửi đến số điện thoại. ", Severity.Success);
-    //     }
-    //     catch (ApiException ex)
-    //     {
-    //         ShowMessage(ex.Message, Severity.Error);
-    //     }
-    //     catch {ShowMessage("Không thể gửi OTP.Vui lòng thử lại.", Severity.Warning);}
-        
-    //     finally {_loading = false;}
-    // }
 
     private async Task RegisterAccount()
     {
-        if (string.IsNullOrWhiteSpace(Register.FullName) || string.IsNullOrWhiteSpace(Register.Phone) || string.IsNullOrWhiteSpace(Register.Password) || Register.DateOfBirth == null )
+        if (string.IsNullOrWhiteSpace(Register.Username) || string.IsNullOrWhiteSpace(Register.FullName) || string.IsNullOrWhiteSpace(Register.Phone) || string.IsNullOrWhiteSpace(Register.Password) || Register.DateOfBirth == null )
         {
             ShowMessage("Vui lòng nhập đầy đủ thông tin đăng ký.", Severity.Warning);
             return;
@@ -140,7 +117,6 @@ public partial class Account
             
             await authApi.LoginAsync(request);
 
-            Profile = await patientApi.GetProfileAsync();
 
             _isLoggedIn = true;
 
